@@ -20,7 +20,7 @@ Equivalently the logarithms are -d L^2+2d L log_B L+O(L). If d=0 (all distinct n
 
     p_m <= E[X_m] <= E[Z_m] = O_{r,theta}(L^(-r/2)).
 
-Thus p_m tends to zero for every target in the stated class, including the critical case. When d=0 the first display only gives a polynomial-in-m lower bound, not a matching polylogarithmic lower bound. Neither display claims a limit for a rescaled probability or a multiplicative equivalent.
+Thus p_m tends to zero for every target in the stated class, including the critical case. Section 7 gives an asymptotic equivalent for the existence probability in the critical lattice windows.
 
 For theta=1/2 the logarithms are base 2. Noncentral loops, varying theta, and growing r are excluded. Characteristic-formula and almost-sure-logic consequences still require the exact Jankov-Fine convention; no classification of K^as is claimed.
 
@@ -139,7 +139,7 @@ Combining with the negligible tails proves E[Z_m]=O(L^(-r/2)), hence the same up
 
 ## 6. Critical first-moment lattice oscillations
 
-The critical first-moment bound is attained in order along one subsequence, but is much smaller along another. This concerns E[X_m] and E[Z_m], not a matching lower bound for p_m.
+The critical first-moment bound is attained in order along one subsequence and is much smaller along another. Section 7 uses the resonant calculation to obtain the existence-probability lower bound.
 
 For integer k tending to infinity, choose m_k to be a nearest integer to k B^k. Use the balanced size vector a_i=k (1<=i<=r). Then lambda=m_k rho^k=k+O(rho^k) and L/k tends to 1. The multinomial factor is (1+o(1))m_k^{rk}/(k!)^r since (rk)^2/m_k tends to zero. The central-to-noncentral hit factor is
 
@@ -156,11 +156,74 @@ In contrast, fix c strictly between 1 and B and choose n_k nearest to c k B^k. T
 
     E[X_{n_k}] <= E[Z_{n_k}] <= exp(-delta L).
 
-Thus there is genuine arithmetic oscillation of the critical first moments: no positive two-sided Theta(L^(-r/2)) estimate holds uniformly in m. Markov implies the faster upper bound for p_m on the nonresonant subsequence as well; the resonant probability lower bound remains unresolved.
+Thus the critical first moments have arithmetic oscillations. Markov gives the faster upper bound for p_m on the nonresonant subsequence as well.
 
-## 7. Further work
+## 7. Existence probability in the critical lattice window
+
+In the critical case the target has all arrows except the r peripheral loops. Keep r and theta fixed. Let integer pairs (m,a) tend to infinity with
+
+    q=rho^a,  lambda=m*q,  (lambda-a)/sqrt(a) -> z in R.
+
+Then
+
+    p_m = (1+o(1)) * exp(-r*z^2/2) / [r! * (2*pi*a)^(r/2)].
+
+In particular a~L. The rescaled probability has limsup 1/[r!*(2*pi)^(r/2)] and liminf 0. The proof below is an internal hand argument. The constant and overlap estimates have yet to be verified in Lean or by an independent referee. The single-kernel antecedent is discussed on p. 261 of [Goranko (2020)](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=13). A related overlap calculation for ordinary loopless kernels uses a different absence exponent in §2.5 of [Le Bars (2002), *A Sharp Threshold for a Non-monotone Digraph Property*](https://lebarsj.users.greyc.fr/publications/3tournament.pdf#page=7). Priority for the window statement remains open.
+
+### Balanced maps and the upper bound
+
+Count unordered families S={S_1,...,S_r} of disjoint a-sets. They are the peripheral fibres and the complement is the central fibre. One such family specifies an image event independently of the order on its sets. Write Y for the number of successful families. Let K_S be the event that each S_i has no internal arrows, including loops, and every row outside each S_i hits that S_i. Its probability is
+
+    P(K_S) = rho^(r*a^2) * (1-q)^[r*(m-a)].
+
+The blocks defining this event are disjoint. Conditional on K_S the edges with destination outside the support of S are fresh. Hence the probability of also meeting the full image condition is exactly P(K_S)*(1-rho^(m-ra))^m = (1+o(1))*P(K_S). As m*q^2=o(1), a*q=o(1), and (ra)^2/m=o(1), the exact balanced expectation gives
+
+    E[Y] = (1+o(1)) * [exp(-lambda)*lambda^a/a!]^r/r!.
+
+For an arbitrary successful family, the labelled map count is r! times the unordered family count. In the main range of Section 5 the normalized means t_j=m*rho^j/j decrease by a factor less than rho per unit step. Since t_a tends to 1, all t_j for j != a stay at a fixed positive distance from 1. The Poisson point-mass bound in Section 5 therefore makes the sum of these terms O(L exp(-c L)) for some c>0. The product bound of Section 5 and its two tails show that the probability of an image with any size different from a is o(a^(-r/2)). This establishes the upper bound by E[Y]+o(a^(-r/2)).
+
+### Conditional overlap bound
+
+Fix a family S and consider a candidate T of r disjoint a-sets. Temporarily order both families and put h_ij=|S_i intersect T_j|. Call a T_j close to S_i if h_ij>3a/4. A close match is unique in both directions by disjointness. Let u be the number of unmatched T_j. The forbidden squares from T add a total of
+
+    sum_j D(T_j),  where D(T_j)=a^2-sum_i h_ij^2,
+
+new absent coordinates to the S-squares. All forced absences have their first endpoint in the union of the two supports. They use coordinates disjoint from the hit tests on rows outside this union.
+
+For a fixed outside row, let A be the event of hitting every S_i, and M_j the event of missing T_j. The exact conditional probability is
+
+    P(M_j | A) = q * prod_i (1-rho^(a-h_ij)) / (1-q)^r.
+
+Indeed after forcing the row to miss T_j, the remaining pieces S_i minus T_j are disjoint. For an unmatched T_j the right-hand side is at least q*(1-r*rho^(a/4)). For j != k, disjointness of T_j and T_k gives P(M_j and M_k | A) <= q^2/(1-q)^r. The order-two Bonferroni bound over unmatched T_j now bounds the chance of hitting all of them given A by 1-u*q+O_r(q*rho^(a/4)+q^2). Ignore the close-match hit tests and all the row-hit tests within the union of supports. The omitted S row-hit factors cost at most (1-q)^(-2*r^2*a)=1+o(1) when dividing by P(K_S). The outside-row hit tests are independent across rows and m*(q*rho^(a/4)+q^2)=o(1). With at least m-2ra outside rows this proves, uniformly in T,
+
+    P(K_T | K_S) <= (1+o(1)) * exp(-u*lambda) * prod_j rho^D(T_j).
+
+### Sum over alternatives to S
+
+For a close T_j differing from its matched S_i in k elements, 0<=k<a/4. Its overlaps with the other S_i have sum at most k, so D(T_j)>=a^2-(a-k)^2-k^2=2k(a-k). For each fixed matched S_i the contribution of k=0 is 1. For k>=1 the choices and weights sum to at most
+
+    sum_(1<=k<a/4) binom(a,k)*binom(m-a,k)*rho^[2*k*(a-k)]
+      <= sum_(k>=1) (a*m*rho^(3*a/2))^k = o(1).
+
+Here a*m*rho^(3*a/2)=a*lambda*rho^(a/2) tends to zero. For an unmatched T_j let H be its total overlap with the support of S. Since every h_ij<=3a/4 we have sum_i h_ij^2 <= (3a/4)*H. For a uniformly sampled a-set V, the probability that H=h is at most binom(ra,h)*(a/m)^h. This is a union bound over h-subsets of the support, using (a)_h/(m)_h <= (a/m)^h. Thus the weighted sum for an unmatched set is at most
+
+    exp(-lambda)*binom(m,a)*rho^(a^2)
+      * sum_(h>=0) (r*a^2*rho^(-3*a/4)/m)^h
+      = (1+o(1))*exp(-lambda)*lambda^a/a! = O(a^(-1/2)).
+
+The geometric ratio tends to zero because m=lambda*rho^(-a). To sum the conditional bound, allow each ordered T slot to choose its close match or remain unmatched. There are at most (r+1)^r specifications. Dropping disjointness in each resulting product of sums only increases the upper bound. If a specification has any unmatched slot it contributes O(a^(-1/2)). If all slots are close, every allowed T distinct from S has at least one close slot with k>=1, which gives o(1). The case of all exact matches is precisely S as an unordered family and is excluded. Therefore sum_(T != S) P(K_T | K_S)=o(1) uniformly in S.
+
+Summing over S gives E[Y(Y-1)] <= sum_S P(K_S) * o(1) = o(E[Y]). Bonferroni then yields P(Y>0)=(1+o(1))*E[Y]. Finally Stirling's formula with lambda=a+z*sqrt(a)+o(sqrt(a)) gives exp(-lambda)*lambda^a/a! ~ exp(-z^2/2)/sqrt(2*pi*a), proving the window formula. The same factorial moment makes P(Y>=2)=o(p_m). Together with the off-size upper bound, this shows that conditional on existence there is with probability 1-o(1) exactly one successful partition up to permuting the peripheral labels.
+
+### Rescaled limsup and liminf
+
+Choose a fixed epsilon in (0,1) small enough that rho*(1+epsilon)<1-epsilon. Among main-range j there is at most one t_j in [1-epsilon,1+epsilon], and all other point masses sum to O(L exp(-c_epsilon L)). If the interval contains t_j then j=L-log_B L+O(1), and the corresponding mass is at most (1+o(1))/sqrt(2*pi*L) by Stirling and t-1-ln(t)>=0. The correction factor in Section 5 is 1+o(1) uniformly. Divide the selected expectation bound by r! to obtain the limsup upper bound. The window formula at the nearest integer to a*B^a, with z=0, attains it. The nonresonant subsequence of Section 6 gives the liminf 0.
+
+The finite row-miss formula, absence-square deficit and Bonferroni inequality can be checked by exact rational enumeration in [`experiments/critical_kernel_overlap_audit.py`](../experiments/critical_kernel_overlap_audit.py).
+
+## 8. Further work
 
 - Noncentral looped vertices remain outside this proof. In particular F0001 and F1001 are not covered.
-- Critical-case matching probability lower bounds and the order-L coefficient in the noncritical regime are not settled. Section 6 establishes first-moment oscillation but not an exact existence-probability oscillation.
+- Section 7 handles the critical family with only missing peripheral loops. Sharp rates between its lattice windows, critical missing-arrow patterns with off-diagonal entries, and the order-L coefficient in the noncritical regime remain open here.
 - Audit novelty against the literature and obtain independent review.
 - Existing Lean CI blocker remains; no claim of machine verification. The fixed-coordinate probability and factorial-based overlap sum are good formalization targets.
