@@ -98,3 +98,41 @@ Take H to be a cycle of length n>=7. At every v the two H-neighbours are adjacen
 The seven-cycle has 14 automorphisms (seven rotations and seven reflections). Complementation and replacing edges by both orientations preserve the automorphism group. Hence the cycle-complement example gives 7!/14=360 distinct labelled maximizers for F0001, exhausting the census. For F1001 the looped hub with six looped leaves gives 62 maps by the preceding general theorem. Its seven choices of hub exhaust the seven labelled maximizers.
 
 The criterion for symmetric complements was checked against exact map semantics on every labelled triangle-free graph on three through six vertices. The directed extendible-clique bound was checked on every four-vertex directed relation with loops.
+
+## Sharp leading term at every fixed missing-clique bound
+
+On the vertices of R, form a simple graph H(R) by joining distinct u,v precisely when neither directed arrow u -> v nor v -> u is present. For a fixed integer d>=2, write M_d(n) for the maximum number of labelled surjective bounded morphisms from an n-point directed frame R onto F0001, subject to omega(H(R))<=d. Source loops are allowed. Then
+
+    M_d(n) = d^(2-d) n^(d-1) + O_d(n^(d-2)).
+
+Loopless symmetric sources already achieve the leading term. In particular M_3(n)=n^2/3+O(n), and M_4(n)=n^3/16+O(n^2). The earlier cycle construction gives the exact value M_2(n)=n for n>=7. When d=1 there are no maps. This is an extremum over sources with bounded missing-clique number. Its proof gives no estimate for the frequency of such sources in the random model. The lower construction and its use for this morphism count are internal hand mathematics. Priority and independent review are open.
+
+### Upper bound
+
+The successor sets of a,b,c in F0001 are {c}, {c,b}, {c,a,b} respectively. For any successful a-fibre A, the rows that hit A form precisely the c-fibre C, and the b-fibre B consists of the remaining vertices outside A. Thus A determines the entire map. There are no internal arrows in A and no arrows either way between A and B. Adding any vertex from the nonempty B extends A to a clique in H(R), so 1<=|A|<=d-1. Hence the sum of clique counts of sizes 1 through d-1 bounds X. For clarity we give the short extremal-graph argument. The classical comparison is due to Zykov; see Theorem 1 in David R. Wood, [On the maximum number of cliques in a graph](https://arxiv.org/pdf/math/0602191).
+
+Initially give each source vertex weight one. Replace each clique's contribution by the product of its vertex weights, summing over the same sizes. If two positive-weight vertices are nonadjacent, the polynomial is separately linear in their weights and contains no term involving both. Move their combined weight to whichever has the larger linear coefficient, setting the other weight to zero. The polynomial cannot decrease. Repeating leaves positive weights supported on a clique of size at most d. Pad the list with zeros to length d. Now the polynomial is the sum of the elementary symmetric functions of degrees 1 through d-1 in these d weights. For two weights of fixed sum it is a constant plus a nonnegative multiple of their product. Balancing integer weights until they differ by at most one cannot decrease it. Thus the upper bound is the corresponding clique count in the balanced complete d-partite graph on n vertices. Its degree-(d-1) term is d*(n/d)^(d-1)+O_d(n^(d-2)), and all lower degrees total O_d(n^(d-2)).
+
+### Source construction
+
+First take n=d*m, with m sufficiently large for fixed d. Make d disjoint parts, each a loopless bidirected clique on the positions of the cyclic group Z/mZ. Put D=binom(d,2) and give each unordered pair of parts a distinct integer shift between 1 and D. For parts i<j with shift s, join position x in i to positions x and x+s in j, in both directions. No further edges are present. The graph of missing pairs is d-partite, so its clique number is at most d.
+
+Choose an omitted part Q and an a-fibre A consisting of one point in each other part, with every pair of chosen positions at cyclic distance greater than g=3D. They are independent in the source: distinct chosen points are in different parts and each cross-edge has cyclic displacement at most D. Set C to the vertices having a successor in A, and B to the remaining vertices outside A. In a used part every point other than its chosen point belongs to C. In Q, the C vertices form the union of the two-element Q-neighbourhoods of the chosen points. All remaining Q vertices belong to B. For large m there are at least two vertices in B and at least two in C intersect Q.
+
+We check the condition that is easy to lose in a nearly disconnected construction: every C-row in a used part must hit B. Let x be such a row, and consider its two neighbours in Q. Their cyclic distance is at most D. Each chosen point's Q-neighbourhood is within distance D of its own position. If x's two neighbours met two different chosen neighbourhoods, the corresponding chosen positions would be at distance at most 3D by the triangle inequality. So if both neighbours were in C, they would form exactly the neighbourhood of one chosen point. This too is impossible. The distance between the two endpoints identifies the shift for m>2D, hence identifies the source part relative to Q. Within a fixed source part the two-element neighbourhood identifies its position: two distinct translates of the pair could coincide only if twice its shift were zero modulo m. Therefore x would itself be the chosen point. This proves the required hit.
+
+The other successor-image conditions follow directly. Every A-row hits C in its own part and has no edge to A or B. Every B-row hits B and C within Q and misses A. Every C-row hits A by definition and hits C within its own part since each relevant C portion has at least two vertices. The C-rows in Q hit B within Q, and the previous paragraph treats C-rows outside Q. All three fibres are nonempty.
+
+### Counting and arbitrary n
+
+Put t=d-1. For each omitted part there are m^t ordered position choices, since the used parts are distinguished. For any pair of slots at most (2g+1)*m^(t-1) choices violate the distance condition. Hence all but O_d(m^(t-1)) choices succeed. Distinct choices give different a-fibres. More explicitly, when m>=t*(g+1) and m>2D+2t+2, the number of separated choices per omitted part is
+
+    m*(t-1)!*binom(m-t*g-1,t-1).
+
+Fix the position of the first label, order the remaining labels around the circle, and split the circumference into t clockwise gaps of length at least g+1. This proves the formula, including t=1. Multiplying by d gives the claimed leading coefficient.
+
+For n=d*m+h with 0<h<d, add h loopless vertices joined in both directions to all other vertices, including each other. They are isolated in the missing-pair graph. Extend every constructed map by sending these vertices to c. Each new row hits all three original fibres, and every former row already requires c as a successor. Thus the maps extend injectively and retain their leading count for all n. Combined with the upper bound this proves the claim.
+
+### Finite checks
+
+The script `experiments/bounded_clique_multiplicity.py` builds the actual source adjacency rows, reconstructs B and C from each candidate A, and checks every successor-image equality. It uses simultaneous cyclic translation to fix one position, with orbit size m for these distinguished-part choices. For d=3 and n=184 it found 9,760 successful two-point base transversals, including all 7,686 certified by separation. For d=4 and n=287 it found 813,376 successful three-point base transversals, including all 68,160 certified by separation. These two examples include one and three added universal vertices, respectively. The audit also covers n=22,87,89,284.
