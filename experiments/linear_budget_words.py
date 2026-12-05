@@ -53,7 +53,7 @@ def half_surplus_band(m):
     return tuple(ends)
 
 
-def exact_words(start, stop, m, h_of_r):
+def exact_budget_flags(start, stop, m, h_of_r):
     row = [1] + [0] * h_of_r(stop-1)
     flags = []
     for r in range(1, stop):
@@ -65,7 +65,12 @@ def exact_words(start, stop, m, h_of_r):
         if not permits(row, r, h, m) or permits(row, r, h, m+2):
             raise AssertionError((r, m, 'unexpected budget'))
         flags.append('1' if permits(row, r, h, m+1) else '0')
-    return Counter(''.join(flags[i:i+4]) for i in range(len(flags)-3))
+    return ''.join(flags)
+
+
+def exact_words(start, stop, m, h_of_r):
+    flags = exact_budget_flags(start, stop, m, h_of_r)
+    return Counter(flags[i:i+4] for i in range(len(flags)-3))
 
 
 if __name__ == '__main__':
