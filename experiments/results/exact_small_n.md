@@ -61,3 +61,40 @@ For every n>=3 the largest possible X(R,F1001) is exactly 2^(n-1)-2. Count maps 
 For equality, take a looped hub joined both ways to all other vertices. Each other vertex has a loop and its only other outgoing edge goes to the hub. Send the hub to c and assign the other n-1 vertices to a,b with both labels used. Each leaf then sees its own label and c, and the hub sees all three labels. This gives 2^(n-1)-2 distinct maps and attains the upper bound.
 
 At n=6 there are six labelled choices for the hub. These already account for every extremizer in the F1001 census. For F0001 at n=6 the extremizers comprise two isomorphism types. Join a hub both ways to all vertices of a bidirected loopless pentagon, with the hub loop optional. Each representative admits five maps, as checked by testing all surjections. The uniquely distinguished hub and the ten automorphisms of the pentagon give 6!/10 labelled copies per type, exhausting the 144 counted sources. The F0001 classification here concerns six vertices only.
+
+## Seven labelled source vertices
+
+The exact sample space contains 562,949,953,421,312 directed relations with loops. The joint histogram in `seven_vertex_histogram.csv` records one row per positive cell (target, edge count, labelled map count, number of source relations). Summing the last column over multiplicities at each edge count e gives the coefficient of theta^e (1-theta)^(49-e) for the existence probability.
+
+| Target | Sources admitting a map | Sum of labelled map counts | Maximum maps on one source | Labelled maximizers |
+|---|---:|---:|---:|---:|
+| F0001 | 32,431,427,279,646 | 33,150,361,404,006 | 7 | 360 |
+| F1001 | 32,053,972,278,205 | 71,214,991,878,366 | 62 | 7 |
+
+The computation uses the marked-surjection census described above for six points. Direct intersections of row constraints for individual maps and pairs of distinct maps independently reproduce the first and second factorial moments for every edge count. Reproduce from the project root with `python experiments/seven_vertex_counts.py --csv experiments/results/seven_vertex_histogram.csv`.
+
+### An upper bound for F0001 on arbitrary directed frames
+
+For a labelled source R with n vertices, form the simple undirected graph H on the same vertices by joining distinct x,y when both arrows between x and y are absent from R. Let d be its clique number. For every surjection onto F0001 with fibres A,B,C of a,b,c, exactly the rows in C have a successor in A. Consequently A determines C and then B. All internal arrows of A are forbidden, including loops. Every b-vertex has neither an incoming nor an outgoing arrow across to A. Thus A is a nonempty loop-free clique of H that extends to a larger clique by adding any one vertex of B. Here loop-free means the vertices of A have no source self-loops. Counting these candidate sets gives an upper bound on labelled morphisms. In particular,
+
+    X(R,F0001) <= sum_(j=1,...,d-1) binom(n,j).
+
+If H has no triangles, every successful a-fibre is a singleton and X<=n. This bound is sharp at every n>=7. The next construction gives equality.
+
+### Exact criterion for symmetric loopless complements
+
+Suppose R is obtained from the simple complement G of a triangle-free simple graph H by putting both orientations on every edge and no loops. Each candidate a-fibre is {v}. Its forced b-fibre is the H-neighbourhood B of v, and its c-fibre C consists of the other vertices outside B and {v}. This candidate succeeds precisely when
+
+1. B has at least two vertices and C is nonempty,
+2. every vertex of C has a G-neighbour in C,
+3. the G-edges between B and C meet every vertex on both sides.
+
+Indeed the v-row already has exactly C as its successor set. The vertices of B form a clique in G by triangle-freeness of H, so their required hits within B are equivalent to |B|>=2. They have no arrows to v and must also reach C. Each vertex of C hits v and needs hits to both B and C. These are all the row conditions.
+
+Take H to be a cycle of length n>=7. At every v the two H-neighbours are adjacent in G. Deleting them and v from H leaves a path on n-3>=4 vertices. Its simple complement has no isolated vertices, so every C-row hits C. Each B-vertex misses at most one C-vertex in G. No C-vertex can miss both B-vertices, since on a cycle of length at least seven their only common H-neighbour is v. Thus every singleton v supplies exactly one map. This proves X=n on the bidirected loopless complement of the cycle.
+
+### All seven-point maximizers
+
+The seven-cycle has 14 automorphisms (seven rotations and seven reflections). Complementation and replacing edges by both orientations preserve the automorphism group. Hence the cycle-complement example gives 7!/14=360 distinct labelled maximizers for F0001, exhausting the census. For F1001 the looped hub with six looped leaves gives 62 maps by the preceding general theorem. Its seven choices of hub exhaust the seven labelled maximizers.
+
+The criterion for symmetric complements was checked against exact map semantics on every labelled triangle-free graph on three through six vertices. The directed extendible-clique bound was checked on every four-vertex directed relation with loops.
