@@ -6,21 +6,26 @@ from linear_surplus_budget import surplus
 from spoke_cutoff_hierarchy import diagonal, permits
 
 
-def report(r, z):
-    h = surplus(r)
-    M = r + h
-    row = diagonal(r, h - 1)
-    j = max(k for k in range(1, h + 1) if permits(row, r, h, k))
-    a, loop = 2, Fraction(1, 2)
+def scaled_masses(M, j, z, a=2, loop=Fraction(1, 2)):
     b = (1-z)/(1+2*a)
     s = a*b
     A = b*(1-z)
     K = b+2*s*loop
     H = K+z*loop**2
     weights = [comb(M, i)*a**i for i in range(j+1)]
-    star = sum(weights)
     double_center = M*H/(2*loop**2*b)*((1-z)/z)**(M-1)
     pair = comb(M, 2)*A*K/(loop**2*z*b**2)
+    return weights, double_center, pair
+
+
+def report(r, z):
+    h = surplus(r)
+    M = r + h
+    row = diagonal(r, h - 1)
+    j = max(k for k in range(1, h + 1) if permits(row, r, h, k))
+    a = 2
+    weights, double_center, pair = scaled_masses(M, j, z, a)
+    star = sum(weights)
     total = star + double_center + pair
     rho = Fraction(j, a*(M-j+1))
     if not 1-rho <= Fraction(weights[-1], star) <= 1/(1+rho):
