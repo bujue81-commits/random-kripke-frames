@@ -9,12 +9,13 @@ from five_vertex_counts import enumerate_by_map
 
 
 def census(n, target):
-    maps = surjections(n)
+    order = len(target)
+    maps = surjections(n, order)
     index = {labels: i for i, labels in enumerate(maps)}
     # A mask lists all maps surviving one particular source row.
     row_maps = [[0] * (1 << n) for _ in range(n)]
     for i, labels in enumerate(maps):
-        fibres = [sum(1 << v for v in range(n) if labels[v] == j) for j in range(3)]
+        fibres = [sum(1 << v for v in range(n) if labels[v] == j) for j in range(order)]
         for row in range(1 << n):
             image = tuple(int(bool(row & f)) for f in fibres)
             for v, label in enumerate(labels):
@@ -24,9 +25,10 @@ def census(n, target):
     width = n*n + 1
     digit = (1 << width) - 1
     incidences = Counter()
-    for cut1, cut2 in combinations(range(1, n), 2):
-        sizes = (cut1, cut2-cut1, n-cut2)
-        anchor = (0,)*sizes[0] + (1,)*sizes[1] + (2,)*sizes[2]
+    for cuts in combinations(range(1, n), order-1):
+        bounds = (0, *cuts, n)
+        sizes = tuple(b-a for a, b in zip(bounds, bounds[1:]))
+        anchor = tuple(label for label, size in enumerate(sizes) for _ in range(size))
         copies = factorial(n) // prod(factorial(s) for s in sizes)
         anchor_bit = 1 << index[anchor]
         choices = [[(mask, width*row.bit_count()) for row, mask in enumerate(table)
@@ -54,16 +56,16 @@ def census(n, target):
 
 def verify_moments(n, target, hist):
     """Independently count maps and ordered pairs of distinct maps by source edge count."""
-    maps = surjections(n)
+    maps = surjections(n, len(target))
     width = n*n + (len(maps)**2).bit_length() + 1
     all_rows = range(1 << n)
     weights = [1 << (width * row.bit_count()) for row in all_rows]
     signatures = []
     for labels in maps:
-        allowed = [0, 0, 0]
+        allowed = [0] * len(target)
         for row in all_rows:
             image = {labels[y] for y in range(n) if row & (1 << y)}
-            for i in range(3):
+            for i in range(len(target)):
                 if image == {j for j, bit in enumerate(target[i]) if bit}:
                     allowed[i] |= 1 << row
         signatures.append(tuple(allowed[label] for label in labels))

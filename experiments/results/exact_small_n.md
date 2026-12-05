@@ -136,3 +136,43 @@ For n=d*m+h with 0<h<d, add h loopless vertices joined in both directions to all
 ### Finite checks
 
 The script `experiments/bounded_clique_multiplicity.py` builds the actual source adjacency rows, reconstructs B and C from each candidate A, and checks every successor-image equality. It uses simultaneous cyclic translation to fix one position, with orbit size m for these distinguished-part choices. For d=3 and n=184 it found 9,760 successful two-point base transversals, including all 7,686 certified by separation. For d=4 and n=287 it found 813,376 successful three-point base transversals, including all 68,160 certified by separation. These two examples include one and three added universal vertices, respectively. The audit also covers n=22,87,89,284.
+
+## Exact multiplicity for a reflexive star with r peripheral labels
+
+Let T_r have labels c,1,...,r. Every vertex has a loop, c is joined both ways to each peripheral label, and there are no arrows between distinct peripheral labels. Write X_r(R) for the number of surjective bounded morphisms onto this labelled target from an n-point directed frame R with loops allowed. Let N(m,r)=r! S(m,r) be the number of onto colourings of m labelled vertices in r labelled colours, where S denotes a Stirling number of the second kind. The definition and recurrence for S are standard. [NIST DLMF §26.8](https://dlmf.nist.gov/26.8)
+
+**Theorem.** For every r>=3 and every n>=r+1,
+
+    max_R X_r(R) = N(n-1,r).
+
+Equality holds precisely for a looped hub joined both ways to all other vertices, each other vertex having exactly its loop and an outgoing edge to the hub. Thus there are n labelled maximizers and one isomorphism type. For n<r+1 there is no surjection. For r=2 the preceding F1001 argument gives the same maximum, 2^(n-1)-2. The equality characterization below uses r>=3.
+
+### Recovering the central fibre from one colour
+
+For a successful map write C for the central fibre and A_i for the fibre of colour i. Every row in C or A_r hits A_r. No other row hits A_r. Knowing A_r therefore recovers C as the set of rows outside A_r that hit A_r. To encode the map, leave every peripheral vertex in its own colour and colour each central vertex arbitrarily with one of the first r-1 colours. The resulting r-colouring is onto. Its r-th colour class gives A_r, hence C. On the complement of C it gives all the remaining labels. The encodings of distinct maps are consequently disjoint.
+
+### A source with a universal incoming column
+
+Let h receive an arrow from every vertex, including itself. Every successful map sends h to c, since for any peripheral label some other peripheral label forbids an arrow to it. Omit h from the encoding and assign the other vertices of C arbitrary colours from 1,...,r-1. Decoding still works on the original known graph: h is known to be central and the entire fibre A_r is available in the colouring of the remaining n-1 vertices. Thus
+
+    sum_(successful f) (r-1)^(|C_f|-1) <= N(n-1,r).
+
+The stated hub and leaves attain the bound by taking every onto colouring of the leaves. If equality holds in the unweighted bound, then every successful map has C={h}, since r-1>1, and every onto colouring of the remaining vertices occurs. Any two distinct leaves can be given different colours, so there is no directed edge between distinct leaves. Every leaf must hit its own colour and hence must have a loop. Each leaf can be made the unique member of one colour, so the hub must have an arrow to each leaf. These conditions and the universal incoming column give exactly the asserted source.
+
+### A source without a universal incoming column
+
+In this case every central fibre has size at least two, because all rows must hit C. The encoding on all n vertices gives
+
+    X_r(R) <= N(n,r)/(r-1)^2.
+
+For n>=r+3 this is strictly less than N(n-1,r). To see this, put m=n-1. Count refinements of an (r-1)-block partition of m elements by splitting one block in two. A block of size b has 2^(b-1)-1 unordered nontrivial splits, at least b-1. Summing over blocks gives at least m-r+1 refinements. For m>=r+2 some partition contains a block of size at least three, so the total inequality is strict. On the other side every r-block partition admits exactly binom(r,2) merges. Consequently
+
+    S(m,r-1)/S(m,r) < binom(r,2)/(m-r+1).
+
+The Stirling recurrence gives N(n,r)/N(n-1,r)=r+S(m,r-1)/S(m,r). This is strictly below r+binom(r,2)/3, which is at most (r-1)^2 for r>=3. This proves the strict comparison.
+
+For n=r+1 a successful map would have singleton centre, an impossibility in this case. For n=r+2 any successful map must have a two-element centre and r singleton peripheral classes. Two successful peripheral supports that share a vertex v have identical centres, since either centre is exactly the rows other than v hitting v. Thus distinct supports are disjoint. As r+2<2r there is at most one support, and it admits at most r! maps. The hub attains r!*binom(r+1,2), strictly more. This finishes the proof in every size range.
+
+For fixed r>=3 the ratio of the no-universal-column upper bound to the optimum tends to r/(r-1)^2. Indeed N(m,r)/r^m tends to one by the union bound on missing colours. In particular a sequence of sources attaining an asymptotic fraction strictly above this ratio must eventually have a universal incoming column (assuming its liminf is strictly above the ratio). This is a deterministic statement about multiplicity, with no assumption on the distribution of the source. This theorem is an internal hand proof pending independent review and a priority check.
+
+The exact census in reflexive_star_extremizers.py checks all six admissible pairs with 4 <= n <= 6 and r >= 3. It verifies the maximum, the edge count and the number of labelled maximizers. For n <= 5 it also checks the first two factorial moments by edge count independently.
