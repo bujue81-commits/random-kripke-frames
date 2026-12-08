@@ -2,6 +2,8 @@
 
 Status: internal mathematical argument, not Lean-formalized or refereed. Bibliographic priority is unverified. The statement uses the target orientation encoded in the numerical audit; check the original paper's exact frame definition before identifying this with every claim of Proposition 4.7.
 
+See the [expanded derivation](GORANKO_CHAIN_FRAMES_FIRST_MOMENT_EXPANDED.md) for the full counting argument. The orientation and publication caveats above apply to both versions.
+
 ## Statement
 
 Fix an integer r >= 2. Let F_r have vertices 0,1,...,r, with 0 central (both directions to every vertex, including itself) and with the only edges between noncentral vertices being i -> i+1 for 1 <= i < r. Let G_m be the labelled directed frame with every ordered edge, including loops, independently present with probability 1/2. Then there are c_r>0 and M_r such that for m>=M_r,
