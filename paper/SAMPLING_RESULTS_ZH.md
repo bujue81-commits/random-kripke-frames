@@ -26,4 +26,4 @@ python experiments/outer_crossing_slope.py
 python experiments/middle_crossing_slope.py
 ```
 
-目前仍待确定整个参数范围内是否还有其他交点，以及较高交点对一般充分大区间的渐近位置与局部唯一性。
+较高交点也已得到渐近位置与窗口内唯一性。若区间左端的源框架有 \(M_0+1\) 个点，它到半概率的距离与 \(m/M_0\) 同阶。三个交点均已有各自窗口内的唯一性证明，整个参数范围内的交点总数仍待确定。[较高交点证明](UPPER_BAND_CROSSING_ZH.md)
