@@ -44,7 +44,8 @@ theorem chain_pair_card_total {α : Type} [Fintype α] (r : ℕ)
     (chainAllowedPairs r f).card + (chainForbiddenPairs r f).card =
       (chainNoncentral r f).card ^ 2 := by
   unfold chainAllowedPairs chainForbiddenPairs
-  rw [Finset.card_filter_add_card_filter_not, Finset.card_product, pow_two]
+  rw [Finset.card_filter_add_card_filter_not, pow_two]
+  exact Finset.card_product _ _
 
 theorem chain_allowed_orient_mem {α : Type} [Fintype α] (r : ℕ)
     (f : α → Fin (r + 1)) (p : α × α)
@@ -55,13 +56,13 @@ theorem chain_allowed_orient_mem {α : Type} [Fintype α] (r : ℕ)
   have hsucc := h.2
   by_cases ho : (f p.1).val % 2 = 1
   · have he : ¬ (f p.2).val % 2 = 1 := by omega
-    simp only [chainOrient, if_pos ho, Finset.mem_product,
-      chainOddVertices, chainEvenVertices, Finset.mem_filter]
-    exact ⟨⟨hmem.1, ho⟩, ⟨hmem.2, he⟩⟩
+    simp only [chainOrient, if_pos ho]
+    exact Finset.mem_product.mpr
+      ⟨Finset.mem_filter.mpr ⟨hmem.1, ho⟩, Finset.mem_filter.mpr ⟨hmem.2, he⟩⟩
   · have he : (f p.2).val % 2 = 1 := by omega
-    simp only [chainOrient, if_neg ho, Finset.mem_product,
-      chainOddVertices, chainEvenVertices, Finset.mem_filter]
-    exact ⟨⟨hmem.2, he⟩, ⟨hmem.1, ho⟩⟩
+    simp only [chainOrient, if_neg ho]
+    exact Finset.mem_product.mpr
+      ⟨Finset.mem_filter.mpr ⟨hmem.2, he⟩, Finset.mem_filter.mpr ⟨hmem.1, ho⟩⟩
 
 theorem chain_allowed_orient_injective {α : Type} [Fintype α] (r : ℕ)
     (f : α → Fin (r + 1)) :
@@ -101,9 +102,8 @@ theorem chain_allowed_card_le_parity_product {α : Type} [Fintype α]
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hz
     exact chain_allowed_orient_mem r f p hp
   have hle := Finset.card_le_card hsub
-  rw [Finset.card_image_of_injOn (chain_allowed_orient_injective r f),
-    Finset.card_product] at hle
-  exact hle
+  rw [Finset.card_image_of_injOn (chain_allowed_orient_injective r f)] at hle
+  exact hle.trans_eq (Finset.card_product _ _)
 
 /-- Actual cardinality estimate for the forbidden ordered pairs. It
 does not require surjectivity, nor that all fibres are nonempty. -/
