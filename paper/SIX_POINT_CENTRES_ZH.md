@@ -30,3 +30,11 @@
 在[拆分后](SIX_POINT_SPLITS_ZH.md)的 536 类中，逐一删除任一额外中心，对剩余外围四点的全部排列取最小编码。19 类有额外中心，所得五点商均由[五点分类](FIVE_POINT_CENSUS_ZH.md)判为趋一。故按现有研究稿，累计 290954 类趋零，473 类趋一，24 类振荡，517 类待定。
 
 运行 python experiments/six_point_centres.py 可重建[对应表](../experiments/results/six_point_centres.csv)和[余表](../experiments/results/six_point_after_centres.txt)。脚本另枚举四行上的极小列族，核对私有行给出的零矩形。有限检查不代替上述渐近证明。
+
+## 数量级上界
+
+记 \(a=-\ln(1-p)\)。对任意固定 \(0<\epsilon<1\)，令 \(b=\lfloor(1-\epsilon)\ln n/a\rfloor\)。存在大小不超过 b 且被所有行命中的集合的概率至多
+\[
+ \binom nb(1-(1-p)^b)^n\le\exp(b\ln n-n^\epsilon)=o(1),
+\]
+因为小集合可补到 b 个点。每个中心纤维都必须被所有行命中，且不同纤维不交。因此以趋于一的概率，任何可达目标的中心总数都不超过 \(n/(b+1)\)。结合下界，在同一高概率事件上，只要 F 可达，最多可新增的中心数就是 \(\Theta(n/\ln n)\)。这里不对稀有的成功事件取条件概率，也未确定最优常数。
