@@ -39,6 +39,12 @@ For six of the oscillating targets, the [mutual-miss draft](paper/SIX_POINT_MUTU
 
 See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv), [follow-up table for all 594 targets](experiments/results/six_point_followup.csv) and [remaining codes](experiments/results/six_point_after_mutual.txt). With NumPy installed, run `python experiments/six_point_audit.py` to rebuild the tables and check the successive partitions.
 
+### Marked cycles
+
+The [marked-cycle research draft](paper/MARKED_CYCLES_ZH.md) extends one six-point example to a family with k marked vertices and a missing cycle of length r. Its proposed classification gives a zero limit for r > 2k, a full interval of subsequential limits for r < 2k, and bounded oscillation at r = 2k. For rigid markers the critical peaks decrease strictly to zero.
+
+Run `python experiments/marked_cycles.py` to check the finite counts and reproduce the [peak table](experiments/results/marked_cycle_peaks.csv). The [first three profiles](paper/marked_cycle_peaks.png) are drawn by `python experiments/plot_marked_cycles.py` with Matplotlib. The asymptotic arguments await independent review.
+
 ## Probability model
 
 For each n, let
