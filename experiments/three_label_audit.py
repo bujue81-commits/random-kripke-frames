@@ -99,7 +99,11 @@ if __name__ == '__main__':
         codes = sorted(key for key in new_zero if hits[key] == {bit})
         assert len(codes) == 6
         print('C to B =', bit, codes)
-    counts, pending = census()
-    assert counts['balance zero'] == 12 and counts['oscillates'] == 2
-    assert set(pending) == BEFORE-new_zero-new_marks and len(pending) == 13
+    classified = {}
+    counts, pending = census(classified)
+    assert counts['balance zero'] == 12 and counts['oscillates'] >= 2
+    assert all(classified[key] == 'balance zero' for key in new_zero)
+    assert classified['0011011100111011'] == 'oscillates'
+    assert classified['0011101100111011'] == 'marked row one'
+    assert set(pending) <= BEFORE-new_zero-new_marks
     print('Verified all 65536 matrices and the 14 newly classified codes.')

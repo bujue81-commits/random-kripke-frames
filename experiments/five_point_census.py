@@ -15,6 +15,9 @@ def forced_patterns():
         ('two sided one', [(1, 1), (1, 2), (3, 1), (4, 3)]),
         ('marked row one', [(1, 1), (1, 2), (3, 1), (3, 2), (4, 2)]),
         ('marked row one', [(1, 1), (1, 2), (2, 2), (3, 1), (3, 2), (4, 2)]),
+        ('auxiliary one', [(1, 1), (3, 1), (2, 2), (4, 2), (1, 2)]),
+        ('auxiliary one', [(3, 3), (2, 3), (1, 1), (4, 1), (1, 2)]),
+        ('auxiliary one', [(3, 3), (2, 3), (1, 1), (4, 1), (2, 1)]),
         ('parallel one', [(1, 1), (2, 1), (3, 3), (4, 3)]),
         ('chain one', [(1, 1), (2, 1), (3, 2), (4, 3)]),
         ('thin one', [(1, 1), (2, 1), (2, 3), (4, 3)]),
@@ -135,9 +138,25 @@ def three_label_balance(matrix):
     return False
 
 
-def census():
+def reciprocal_auxiliary(matrix):
+    for v, t, r in permutations(range(1, len(matrix)), 3):
+        if matrix[v][v] or matrix[t][v] or matrix[t][r] or matrix[r][t]:
+            continue
+        if matrix[v][r] and all(row[v] and row[t] for i, row in enumerate(matrix)
+                                if i not in (v, t, r)):
+            return True
+    return False
+
+
+def census(classified=None):
     patterns = forced_patterns()
     counts = Counter()
+
+    def record(key, verdict):
+        counts[verdict] += 1
+        if classified is not None:
+            classified[key] = verdict
+
     unresolved = []
     seen = set()
     for bits in product((0, 1), repeat=16):
@@ -161,39 +180,43 @@ def census():
         perm_zero = local_permutation(matrix)
         extended = local_permutation(matrix, exceptions=True)
         balance = three_label_balance(matrix)
-        oscillates = key in ('0011001100110111', '0011011100111011')
-        if oscillates and (old or excess or blocked or extended or balance or predicts_one or double_zero):
+        reciprocal = reciprocal_auxiliary(matrix)
+        oscillates = key in ('0011001100110111', '0011011100111011', '0011101100110111')
+        predicts_zero = old or excess or blocked or extended or balance or reciprocal or double_zero
+        if oscillates and (predicts_zero or predicts_one):
             raise AssertionError(key)
-        if (old or excess or double_zero or blocked or extended or balance) and predicts_one:
+        if predicts_zero and predicts_one:
             raise AssertionError(key)
         if old or excess:
-            counts['direct zero'] += 1
+            record(key, 'direct zero')
             continue
         size = vanishing_image(matrix)
         if (predicts_one or oscillates) and size:
             raise AssertionError(key)
         if size:
-            counts['quotient zero'] += 1
+            record(key, 'quotient zero')
         elif positive:
-            counts['core one'] += 1
+            record(key, 'core one')
         elif reserve:
-            counts['reserve one'] += 1
+            record(key, 'reserve one')
         elif split:
-            counts['split one'] += 1
+            record(key, 'split one')
         elif forest:
-            counts['forest one'] += 1
+            record(key, 'forest one')
         elif key in patterns:
-            counts[patterns[key]] += 1
+            record(key, patterns[key])
         elif blocked:
-            counts['blocked zero'] += 1
+            record(key, 'blocked zero')
         elif perm_zero:
-            counts['local permutation zero'] += 1
+            record(key, 'local permutation zero')
         elif extended:
-            counts['exception zero'] += 1
+            record(key, 'exception zero')
         elif balance:
-            counts['balance zero'] += 1
+            record(key, 'balance zero')
+        elif reciprocal:
+            record(key, 'reciprocal auxiliary zero')
         elif oscillates:
-            counts['oscillates'] += 1
+            record(key, 'oscillates')
         else:
             unresolved.append(key)
     if len(seen) != 3044 or counts['direct zero'] != 2820:
