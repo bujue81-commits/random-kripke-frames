@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\setlength{\textwidth}{6.15in}
+\setlength{\oddsidemargin}{0.17in}
+\setlength{\textheight}{8.95in}
+\setlength{\topmargin}{-0.45in}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A Complete Asymptotic Classification of\\[3pt] Small Central Kripke Frames and the\\[3pt] Onset of Probability Oscillations\par}
+\medskip
+{\small Integrated research draft, version 0.3 \quad December 2026}
+\end{center}
+\begin{abstract}
+How small can a fixed target be if its probability of occurring as a surjective bounded-morphic image of a random frame fails to converge? In the fair labelled model with loops, we obtain five vertices for central targets. All 104 four-vertex classes have a zero or one limit. Among 3,044 five-vertex classes we obtain 2,966 zero limits, 74 one limits and four oscillations. Each oscillating probability has the entire unit interval as its set of subsequential limits. The four image events on a common source are asymptotically independent. We give a direct proof of oscillation for one target and combine structural criteria with an exhaustive finite census to obtain the classification.
+\end{abstract}
+\section{The classification problem}
+Let $G_n$ have vertex set $[n]$. Each ordered pair, including each loop, belongs to its relation independently with probability $1/2$. Write $R_G(v)$ for the successors of $v$. For a finite target $F$, put
+\[
+ P_n(F)=\Prb\{\exists f:[n]\twoheadrightarrow F:
+ f[R_{G_n}(v)]=R_F(f(v))\text{ for every }v\}.
+\]
+A centre is a vertex related in both directions to every vertex, including itself. We classify unpointed targets having a centre. No centre is required in the source.
+\par\medskip
+\noindent\textbf{Theorem 1 (classification).} The counts up to isomorphism are as follows. All limits refer to $n\to\infty$ with $F$ fixed.
+\begin{center}
+\begin{tabular}{r|rrrr}
+Order & Classes & Limit zero & Limit one & No limit\\\hline
+1&1&0&1&0\\
+2&2&1&1&0\\
+3&10&7&3&0\\
+4&104&92&12&0\\
+5&3,044&2,966&74&4
+\end{tabular}
+\end{center}
+\noindent\textbf{Proof status.} Appendices A--F give the classification arguments. The finite counts have been checked computationally. The asymptotic arguments remain subject to independent review. No claim of bibliographic priority is made.
+\newpage
+\section{Why five vertices suffice}
+Consider the target with centre $U$ and peripheral vertices $A,B,C,D$. Every row reaches $C,D,U$. The first three peripheral rows miss both $A$ and $B$, while $D$ reaches $B$ but misses $A$. The centre reaches both.
+\par\medskip
+\noindent\textbf{Proposition 2.} For this target,
+\[
+ P_{s2^s}(F)\longrightarrow1,\qquad
+ P_{3s2^{s-1}}(F)\longrightarrow0 .
+\]
+\noindent\textit{Proof.} Take one vertex $x$ of the fibre of $A$ and the entire fibre of $B$. Their union $S$ has no internal edges. No outside row can meet $S$ only at $x$, since every target row missing $B$ also misses $A$. Call such a marked set a witness. With $q=2^{-k}$, the number $X_k$ of witnesses of size $k\ge2$ satisfies
+\[
+ \E X_k=k\binom nk2^{-k^2}(1-q)^{n-k}
+ \le e k\, e^{-nq}(nq)^k/k! .
+\]
+Indeed, the internal square and the outside rows use disjoint coordinates. Put $a=nq/k$. Stirling's bounds give
+\[
+ \E X_k\le C\sqrt{k}\exp[-k(a-1-\ln a)] .
+\]
+At the second sequence of orders, $a\ge3/2$ for $k\le s$ and $a\le3/4$ for $k>s$. The bound is summable uniformly in $s$, and each fixed term tends to zero. The union bound proves the zero limit.
+
+Now take $n=s2^s$ and $k=s$. Then $\E X_s\sim\sqrt{s/(2\pi)}$. Given a particular witness, let $T$ consist of all outside rows missing $S$. Row independence gives
+\[
+ |T|\sim\mathrm{Bin}(n-s,q/(1-q)).
+\]
+Call the witness eligible when $s+3\log_2 s\le |T|\le2s$. The binomial mean is $s+o(1)$ and the variance is asymptotic to $s$. Hence the eligible count $Y$ satisfies $\E Y\sim\E X_s/2$ by the central limit theorem.
+
+Eligibility depends only on columns indexed by $S$. Disjoint sets therefore give independent tests. For two uniform independent $s$-sets let $p_j$ denote the probability of intersecting in $j$ vertices. For $1\le j<s$, the joint contribution to $\E Y^2$, divided by $(\E X_s)^2$, is at most
+\[
+ p_j 2^{j^2}\exp(s2^{j-s}+o(1)).
+\]
+\newpage
+\noindent To see this, drop eligibility, count the $j^2$ shared internal zeroes and retain only outside tests beyond the union. Each such row violates both tests with probability at most $2^{-2s+j}$. The logarithmic expansion has uniform error $O(sq+nq^2)$.
+
+For $j\le s/2$, use $p_j2^{j^2}\le(s^2 2^{s/2}/n)^j$. The exponential factor is uniformly $1+o(1)$. For $j>s/2$ let $d=s-j$ and $I=\binom ns2^{-s^2}$. Hypergeometric counting yields
+\[
+ p_j2^{j^2}=I^{-1}\binom sd\binom{n-s}d2^{-2sd+d^2}
+ \le I^{-1}(sn2^{-3s/2})^d .
+\]
+Here $\ln I=s+o(s)$ and the extra factor is at most $e^{s/2+o(1)}$. Both geometric sums vanish. On the same set two different marks give mutually exclusive forbidden row patterns, so the normalized contribution is at most $1/I$. Identical candidates contribute $\E Y$ before normalization. Thus $\mathrm{Var}(Y)=o((\E Y)^2)$.
+
+For a fixed eligible witness use $\{x\},S\setminus\{x\},T$ as the fibres of $A,B,C$. Every remaining row meets the fibre of $B$. Send it to $U$ if it hits $x$, to $D$ otherwise. Conditional on the witness and the identity of $T$, these are independent fair choices. Both fibres have size at least $n/4$ with probability tending to one. Columns outside $S$ are still fresh. The probability of any missing required hit to $C,D,U$ on this size event is at most
+\[
+ n(2^{-s}s^{-3}+2\cdot2^{-n/4})=o(1).
+\]
+The expected number of failed eligible witnesses is $o(\E Y)$. Markov's inequality and concentration of $Y$ finish the proof. \hfill$\square$
+
+\subsection*{Minimality}
+The lower bound uses only the first four rows of Theorem 1, established in Appendices A--D. A one-point central target is reflexive and is an image exactly when the source is serial. Its failure probability is at most $n2^{-n}$. The classifications at orders two through four leave no nonconvergent class. Together with Proposition 2 this proves that the least order is five. This deduction is independent of the classification of the other five-vertex targets.
+
+\newpage
+\section{A common probability profile}
+Delete a centre, encode the remaining adjacency matrix row by row and take the lexicographically least code over all peripheral orders. Centres are interchangeable. The oscillating codes are
+\begin{center}
+\begin{tabular}{ll}
+\file{0011001100110111}&\file{0011011100111011}\\
+\file{0011101100110111}&\file{0111010101111101}
+\end{tabular}
+\end{center}
+\noindent\textbf{Theorem 3 (joint profile).} Let $s$ be the largest integer satisfying $(2/3)s2^s\le n$. With $\Phi$ the standard normal distribution function, put
+\[
+ z=(n2^{-s}-s)/\sqrt{s},\qquad
+ H=\sqrt{s/(2\pi)}\,e^{-z^2/2}\Phi(z).
+\]
+For any nonempty subset $J$ of these four targets, the probability that all members of $J$ are images of the same $G_n$ is
+\[
+ (1-e^{-H})^{|J|}+o(1).
+\]
+The approximation concerns absolute errors along the full sequence of orders.
+
+\noindent\textit{Proof outline.} The four internal patterns on a marked set are the empty matrix, the marked loop alone, the marked column without the loop, and the full marked column. Each fixes $s^2$ bits. The reductions in Appendix F exclude multiple preimages of the distinguished label when a singleton is needed. The common external test is the one in Proposition 2. Only the principal size matters. The first factor in $H$ approximates the mean witness count, and $\Phi(z)$ accounts for the number of outside rows missing the whole set. Upper and lower cutoffs differ by $O(\log s)$.
+
+Combining the candidates for $J$ multiplies their mean by $|J|$. Different patterns on the same set conflict. For intersecting distinct sets the shared-coordinate estimate of Proposition 2 applies to each pair of types. The void-probability recursion in Appendix F gives $e^{-|J|H}+o(1)$ for absence of every member of $J$. Inclusion-exclusion gives the assertion.
+
+For $0<u<1$ put $\mu=-\ln(1-u)$ and $c=-2\ln(\mu\sqrt{2\pi})$. Taking
+\[
+ n_s=\left\lfloor 2^s(s+\sqrt{s(\ln s+c)})\right\rfloor
+\]
+gives $H\to\mu$. Thus every marginal has subsequential limit set $[0,1]$, and the joint probability of all four tends to $u^4$ on this sequence.
+\newpage
+\section{Completeness of the enumeration}
+On $r$ peripheral vertices there are $2^{r^2}$ labelled relations. For a permutation with cycle lengths $a_i$, the number of orbits on ordered pairs is $\sum_{i,j}\gcd(a_i,a_j)$. For four peripherals Burnside's lemma gives
+\[
+ (2^{16}+6\cdot2^{10}+3\cdot2^8+8\cdot2^6+6\cdot2^4)/24=3044.
+\]
+The orbit audit also regenerates all 65,536 labelled matrices and checks disjointness.
+
+For a short decision procedure we apply the same structural rules at every order. Obstructions and the forest construction leave only two four-point cases and 25 five-point cases. Appendix A gives the counts, and Appendices B--F prove the rules and resolve the exceptions. The original enumeration uses a finer subdivision of proof methods. The two procedures agree on every five-point verdict.
+
+\section{Relation to earlier work}
+Le Bars [1] used a kernel variant to disprove a modal zero-one law. Goranko [2, Section 3] records a formula whose validity probability fails to converge. On a frame with universal two-step reachability, a countervaluation amounts to an independent set with a marked point whose successors all hit the rest of the set. For that test an outside vertex fails if the mark reaches it and it misses the remaining set. In Proposition 2 it fails if it reaches only the mark within the set. Both failures have probability $2^{-s}$ for a fixed marked set of size $s$, but they constrain different coordinates. The fixed target further requires every row to hit the complete-miss fibre. This extra condition produces the normal factor in Theorem 3.
+
+Schamm [3] studied partition expectations and the sixteen labelled peripheral relations at order three. Here the unit of classification is an isomorphism class of a fixed central target. Minimality concerns the order of that target. It neither bounds the length of a modal formula nor decides the axiomatization problems in [2, Section 4].
+
+{\raggedright\small
+\noindent\textbf{Reproduction.} In the experiments directory run the two checks:\\
+\file{python integrated_census.py} and \file{python final_five_audit.py}.\\
+The standalone check \file{standalone_referee.py} also reconstructs all verdicts from the rules before comparing with \file{results/five_point_fair.csv}.\par}
+\par\medskip
+\noindent [1] J.-M. Le Bars. The 0-1 law fails for frame satisfiability of propositional modal logic. LICS 2002, 225--234.\par
+\noindent [2] V. Goranko. The modal logic of almost sure frame validities in the finite. Advances in Modal Logic 13 (2020), 249--268.
+\par
+\noindent [3] R. F. Schamm. Zero-One Laws and Almost Sure Validities on Finite Structures. MSc dissertation, Rand Afrikaans University, 2002, Sections 3.3.5--3.3.6.
+\input{SMALL_PROOFS.tex}
+\end{document}
