@@ -1,0 +1,277 @@
+\clearpage
+\appendix
+\section{A reproducible decision procedure through order five}
+Write $L=\log_2 n$, $q_i=2^{-i}$, $\lambda_i=nq_i$, $h=\lfloor L-3\log_2 L\rfloor$ and $\pi_y(i)=e^{-y}y^i/i!$. A missing arrow from $X$ to $Y$ is written $XY$. We use a label also for its fibre. To hit a fibre means to send at least one edge into it. All unspecified arrows in lists of missing arrows are present. A centre is implicit.
+
+For each $r=1,\ldots,4$, run over binary $r$ by $r$ matrices, adjoining a row and column of ones at index zero. Retain one copy of each canonical code. Test the obstructions below, including proper images, and the forest rule of Appendix B. Classify the remaining codes by Appendices C--F. For a proper image enumerate all partitions into fewer blocks. Retain a partition exactly when rows in each block hit identical sets of blocks. These sets give the successor relation of the quotient. Its block containing zero is a centre. A zero-limit quotient suffices by composition. Initialise with the reflexive singleton, of limit one. The counts by these disjoint categories are
+\begin{center}
+\begin{tabular}{r|rrrrr}
+Order&Obstructions&Forest&Special one&Special zero&Oscillation\\\hline
+2&1&1&0&0&0\\
+3&7&3&0&0&0\\
+4&92&10&2&0&0\\
+5&2964&55&19&2&4
+\end{tabular}
+\end{center}
+This procedure requires no judgement about unlisted types. The short implementation uses the same canonicalization and predicate routines as the original census, but groups the tests differently.
+
+\subsection{Protection and excess}
+Call a peripheral label protected if no universally incoming label misses just that label. With probability tending to one every protected fibre in every successful mapping has size at least $h$. Indeed, put $H_0=\lceil 8L\rceil$. The probability of an empty $H_0$ by $H_0$ rectangle is at most $n^{2H_0}2^{-H_0^2}$, even allowing intersecting sides. Thus large fibres (size at least $H_0$) form a complete reflexive subframe. Fix the remaining fibres, in $\exp(O(L^2))$ possible ways. For a small protected fibre of size below $h$, an outside point can miss it, hit all other small fibres and receive from every small fibre with probability at least $cL^3/n$ for a fixed $c>0$. Such a point would have a universally incoming label missing just the protected label. The tests for distinct outside points are independent. A union bound proves the claim.
+
+If $t$ protected labels induce more than $t$ missing arrows, truncate their fibres to $h$ vertices each. The union bound $n^{th}2^{-(t+1)h^2}=o(1)$ excludes them. If all peripherals are protected and every missing incidence degree is at least two (loops count twice), the only remaining case has degree two throughout. Orient the undirected multigraph of missing arrows cyclically on each component. The forbidden area is then $\sum s_i s_{\sigma(i)}$ for a permutation $\sigma$ and sizes $s_i$, irrespective of the original orientations. The counting argument below applies with no exceptional labels.
+
+\subsection{Permutation blocks}
+Take a nonempty peripheral set $S$ whose internal missing arrows form a permutation $\sigma$. Of the outside labels missing just one member of $S$, discard from consideration those missing an incoming edge from $S$. Require each remaining label $e$ to lack its loop and their missed destinations to be distinct. Then all of $S$ is protected. Its sizes $s_i$ lie between $h$ and $H_0$ with high probability. Indeed a large loopless fibre would give an empty square. For a longer cycle, truncate the oversized fibre to $H_0$ and both neighbours to $h$ (use the same subset for coincident neighbours). The bound is $n^{H_0+2h}2^{-2H_0h}=o(1)$. This size argument works also for the cyclic orientation above. Exceptional sizes $a_e$ are at most $H_0$ by their missing loops.
+
+Fix the indicated fibres. Write $Q=\sum_{i\in S}q_{s_i}$. An unassigned point missing exactly one S-fibre and receiving from all S-fibres is impossible. The test probability is $Q+O(Q^2)$, independently across such points. Its avoidance costs at most $\exp(-nQ+o(1))$. In the degree-two case require the remaining centre rows to hit every peripheral fibre, giving the same bound.
+
+Including fibre choices and internal absences now gives a product of Poisson masses, up to $1+o(1)$. With $y_i=n2^{-s_{\sigma(i)}}$ the factor is $\pi_{y_i}(s_i)$ unless $e$ misses $\sigma(i)$. In that case, writing $a=a_e$, it is
+\[
+ \pi_{y_i}(s_i+a)\binom{s_i+a}{a}(2^{-a})^a(1-2^{-a})^{s_i}.
+\]
+Indeed $e$ misses itself and $\sigma(i)$ while $i$ hits $e$. For fixed $s_i$ the binomial factors sum to $O(1)$ over $a$: the ratio of their mean to $a$ decreases at least geometrically, with only boundedly many terms in $[1/2,2]$ and exponentially small tails in $a$ by Chernoff bounds. If any $y_i$ lies outside $[L/4,40L]$ its Poisson mass is exponentially small in $L$, sufficient for polynomially many size vectors. Otherwise every $s_i$ has only boundedly many options and every Poisson factor is $O(L^{-1/2})$. This proves vanishing.
+
+\subsection{A marked obstruction}
+If $B$ lacks a loop, $A$ misses $B$ and all labels missing $B$ lack both directions to $A$, take all of $B$ and one marked point of $A$. For total size $k$ this is an empty square. Each outside point missing $B$ must lack both directions to the mark. Its failure probability is $3q_k/2$. The expected number is at most $e^2 k(2/3)^k\pi_{3\lambda_k/2}(k)$. Sum by dominated convergence.
+
+\subsection{Two three-label bounds}
+In both tests let the sizes of the listed labels in order be $k,b,m$. Every outside label must hit the first and third. Both are protected by the stated conditions: the first and third each lack an incoming arrow, and the second either lacks one or misses both. Write $\delta=2q_h$, $\mu=\lambda_k e^\delta$, $\eta=\lambda_m e^\delta$. For $k,m\ge h$, $\mu-\lambda_k,\eta-\lambda_m=o(1)$ uniformly. The outside rows contribute at most
+$\exp[-\lambda_k-\lambda_m+(k+b+m)\delta]$.
+
+\paragraph{Balance.} For $A,B,C$ require $AA,BC$ missing, and at least one direction absent in each of the pairs $A,B$ and $A,C$. The forced zeroes involving $A$ cost $q_k^{k+b+m}$. Between $B,C$ the factor is $v_b^m$, where $v_b=2^{-2b}$ if $CB$ is missing, and $2^{-b}(1-2^{-b})$ otherwise. Thus $v_1=1/4$ and $v_{b+1}/v_b\le3/4$. Multiplying by $n^{k+b+m}/(k!b!m!)$ and summing over $b\ge1$ uses
+\[
+ \sum_{b\ge1}\mu^b v_b^m/b!\le \mu4^{-m}\exp(\mu(3/4)^m).
+\]
+Since $\lambda_k4^{-m}=\lambda_m2^{-k-m}$, the resulting bound is
+$(1+o(1))\lambda_m e^{-\lambda_m}\pi_{\mu/2}(k)\pi_{\mu/2}(m)$.
+The first factor sums to $O(1)$ in $m$ by geometric spacing. The last mass is $O(L^{-1/2})$. The other mass sums to $O(L^{-1/2})$ in $k$, since its mean divided by $k$ halves or better at each step and only boundedly many ratios lie in $[1/2,2]$. Outside that interval use Stirling's exponential tail.
+
+\paragraph{Reciprocal pair.} For labels $V,R,T$ require $VV,TV,TR,RT$ missing and $VR$ present. Internal factors are $2^{-k^2-km-2mb}(1-u)^k$, $u=2^{-b}$. Including choices and outside tests gives at most
+\[
+ (1+o(1))\pi_{(1-u)\mu}(k)\pi_{u\mu}(m)\pi_\eta(b).
+\]
+For $b\le4$ sum the second mass over $m$, drop the third and apply geometric spacing in $k$. For $b>4$, if $\mu>4L$, then $k\le L$ and the first mass is exponentially small. For $m\le L^5$ sum the third over $b$ and count polynomially many pairs; beyond this the second mass has a uniform exponential tail since $\mu=O(L^3)$. If $\mu\le4L$, the second mean is at most $L/8$, giving an exponential tail throughout $m\ge h$. Again sum the third mass over $b$, and for $k>2L$ use also the first mass's exponential tail. This completes the obstructions.
+
+\section{The forest construction}
+Partition the labels into singleton labels $S$ excluding the centre and the remaining $r$ labels $U$. In $U$ replace each missing arrow by an undirected edge, retaining loops and multiplicity. Require a forest. For each subset $J$ of $S$ require a representative in $U$ receiving from every label, hitting all of $U$ and hitting precisely $J$ in $S$.
+
+Fix a tuple realizing the singleton subframe. Split outside points into $r$ pools. Keep only points whose incoming and outgoing incidences with the tuple match their prospective label exactly. Each pool retains at least $\gamma n$ points with high probability for some fixed $\gamma>0$. From each pool choose $a=\lceil(1+\epsilon)L\rceil$ points, with $(1-1/r)(1+\epsilon)<1$. Count choices satisfying the missing rectangles. For two choices intersecting in $k_i$ points per pool, the joint probability divided by the squared probability is $2^{\sum_{ij}k_i k_j}$ over forest edges. This exponent is at most $(1-1/r)a\sum k_i$: integrate the number of induced edges on $\{i:k_i\ge t\}$ for $0\le t\le a$, using $k_i k_j\le a\min(k_i,k_j)$. The probability of specified overlap sizes is at most $\prod_i(a^2/(\gamma n))^{k_i}$. Geometric summation gives relative variance $o(1)$.
+
+Send unused points to representatives matching their outgoing singleton signature. They introduce no forbidden arrows. For a fixed choice conditional on absences, all required hits to initial groups from nonsingleton rows fail with total probability at most $nr2^{-a}=o(1)$. Tuple incidences are already ensured. Failed choices therefore have negligible expected count compared with the concentrated count. For nonempty $S$, use disjoint predetermined tuples: linearly many realize the tuple relation with high probability, and only $o(n)$ in expectation match but fail completion. This avoids conditioning on an adaptively selected tuple.
+
+\section{Independent sets and forced fibres}
+Throughout the constructive proofs the following convention matters. We count candidates passing an initial test. If their count $Y$ has relative variance $o(1)$ and every fixed tested candidate has conditional failure probability $o(1)$ uniformly, the failed count has expectation $o(\E Y)$. Markov's inequality and concentration imply successful completion with high probability. We never condition on the first success found by searching the whole graph.
+
+\subsection{Reusable estimates}
+Take a $k$-set $V$, $k=L-\log_2 L+O(1)$, and require its internal square empty. Write $a=\lambda_k/L$ and $I=\binom nk2^{-k^2}$. Let $T$ be the outside rows missing $V$, and $H$ the outside columns missed by $V$. Given the empty square these sets are independent, each with independent inclusion probability $q_k$. For $J_a(t)=a-t+t\ln(t/a)$,
+\[
+ \ln I=L(1+\ln a)+o(L),\quad
+ \ln\Prb(|T|=tL+O(\log L))=-LJ_a(t)+o(L)
+\]
+where the second formula refers to any single specified integer in that range, for $a,t$ bounded away from zero and infinity. Use the factorial expansion, with binomial-to-Poisson log error $O(L^2/n)$.
+
+Suppose the additional tests have probability $w\ge e^{-0.26L}$ given the square, $I\ge e^{0.20L}$, and disjoint candidates have joint probability at most $1+o(1)$ times the product. Then the count concentrates. Indeed for intersection $j$ use the bounds of Proposition 2 with $s=k$, omitting all additional tests at cost $w^{-2}$. For $j=1$ use $2k^2/n$ before this cost. Start the small-overlap geometric sum at $j=2$; both bounds still vanish since $0.52<\ln2$. The large-overlap sum vanishes since $0.52<0.20+(\ln2)/2$. The mean $Iw$ diverges.
+
+\paragraph{A short chain and its duplications.}
+For \file{011011101} the missing arrows are $AA,BA,CB$. Use $V=A$, $k=\lceil L-\log_2 L+0.1\rceil$. Then $.46<a<.94$. With high conditional probability $.4L\le |T|\le .96L$. Put $B=T$. Expose its fresh columns. The $A,B$ rows all hit $B$ with failure probability $O(L2^{-.4L})$. The remaining rows missing $B$ form $C$, of size between $n^{.03}$ and $n/4$ with high probability by binomial concentration. The remaining vertices form the centre. The columns of these last two groups are unused, so any fixed balanced subdivision of either group is hit by every row with high probability. This proves also \file{0111011110111011} and \file{0111011110111111}, duplicating $C$ or the centre.
+
+For \file{0111011110111101} add $DC$ to the three missing arrows. Round $L-\log_2 L$ to the nearest integer for $k$ and prescribe $|T|=\lceil L-\log_2 L+0.1\rceil$. Then $1/\sqrt2\le a\le\sqrt2$, $J_a(1)<.08$, and disjoint tests use disjoint columns. Repeat the preceding construction one step later: rows missing $B=T$ form $C$ of size between $.4L$ and $.96L$, those missing $C$ form $D$ of size between $n^{.03}$ and $n/4$. At each exposure the $O(L)$ earlier rows hit the fresh group with probability $1-o(1)$ by the same union bound.
+
+For \file{0111011111011101} the misses are $AA,BA,CC,DC$. Use two predetermined half-pools for independent sets $A,C$ of size $\lfloor L-\log_2 L-3\rfloor$. Within each pool the previous variance bounds apply with pool size replacing $n$; their counts concentrate independently. Outside the sets, rows missing each form $B,D$ respectively, each between $2L$ and $20L$ with high probability. The probability of a double miss is at most $nq_k^2=o(1)$ in total; cross misses on the chosen sets cost $2kq_k$. The remaining columns are fresh.
+
+\paragraph{Small forced groups.}
+For \file{0111010111111011} and \file{0111010110111011} the misses are $AA,BA,BC,DB$, with $CB$ added in the second. Take $V=A$, $k=\lceil L-\log_2 L\rceil$, $B=T$ of size $\lfloor.49L\rfloor$. Here $a\in[.5,1]$, $J_a(.49)<.161$ and disjoint tests are independent. Expose the $B$ columns. The $A,B$ rows hit $B$ with high probability. Split the rest into rows missing $B$ and rows hitting it. Their sizes are at least $n2^{-|B|}/2$ and $n/2$ with high probability. Use the hitting pool for the first code and the missing pool for the second. Test the first half of that pool for columns missed by all of $B$ and use all such columns as $C$. Its conditional mean is at least a constant times $n2^{-2|B|}\ge n^{.02}$, hence its size exceeds $n^{.01}$ with high probability. Remaining misses form $D$, remaining hits the centre. For $B$ rows the reserved halves still give fresh edges to both groups. For all other rows the columns of all three groups are fresh. Union bounds finish the construction.
+
+\paragraph{Two-sided test.}
+For \file{0011111101111101} the misses are $AA,AB,CA,DC$. Take the same $k$, $V=A$, prescribe $|T|=\lfloor.75L\rfloor$ and $|H|=\lceil1.01L\rceil$. The sum $J_a(.75)+J_a(1.01)$ is convex in $a$ and below $.255$ at both endpoints. Disjoint sets now share two cross rectangles. Expose those rectangles first. Each of the four counts receives a contribution $z_i$ distributed marginally as $\mathrm{Bin}(k,q_k)$. All four remaining counts are independent binomials on $N=n-2k$ trials. For a required count $s$ their masses satisfy
+\[
+ b_N(s-z)/b_{N+k}(s)\le (1-q_k)^{-k}4^z,
+\]
+by the ratio of consecutive binomial masses and requiring zero successes on the last $k$ trials. By H\"older,
+$\E4^{\sum z_i}\le(1+255q_k)^k=1+o(1)$.
+This proves the disjoint bound. The two prescribed sets are independently uniform and disjoint with probability $1-o(1)$. Use $C=T,B=H$. Rows outside $A,B,C$ missing $C$ form $D$ of size at least $n^{.25}/3$ and at most $n/4$ with high probability. Earlier rows hit $C$ with failure probability $O(L2^{-|C|})$, since columns from $A$ outside $A,B$ are independently conditioned nonempty. All non-$A$ rows hit $B$ with failure probability at most $n2^{-|B|}$. The split defining $D$ uses outside rows to $C$, so the same nonempty-column bound applies to hits from $A$ into $D$ and the centre; other such coordinates are fresh.
+
+\subsection{A small auxiliary independent set}
+Use labels $V,T,R,D$ with misses $VV,TV,RR,DR$ and respectively $VR,RT,TR$. The codes are \file{0011101101111011}, \file{0011110111010111}, \file{0111010111010111}. Take $k$ nearest to $L-\log_2 L$, require $|T|=m=\lceil L\rceil$ and set $b=\lceil3\log_2 L\rceil$. Require $V,T$ rows to hit $T$. In the pool outside $V,T$, of size $N$, proceed as follows:
+\begin{itemize}
+\item For $RT$, require exactly $b$ rows missing $T$ and take these as $R$.
+\item For $XR$ with $X=V$ or $T$, require all pool rows to hit $T$. Take the first $b$ columns missed by $X$ in label order, failing if too few exist.
+\end{itemize}
+Require $R$ internally empty. Given the first step and specific $T$, the additional probability is
+\[
+ g=(1-q_m)^{k+m}2^{-b^2} f(N),\quad
+ f(N)=\begin{cases}
+ \Prb(\mathrm{Bin}(N,q_m)=b)&RT,\\
+ (1-q_m)^N\Prb(\mathrm{Bin}(N,q_{|X|})\ge b)&XR.
+ \end{cases}
+\]
+The tested blocks are disjoint. Since $Nq_m$ stays between $.4$ and 1, the single mass at $b$ gives $g=e^{-o(L)}$.
+
+For disjoint initial sets the two size tests on $T$ are independent. Given their sizes, the enlarged sets $V_i\cup T_i$ intersect with probability $O(L^2/n)=o(g^2)$. Fix disjoint enlarged sets. Shrink each pool by removing the other enlarged set and relax all hit requirements from the two enlarged sets into $T_i$. This can alter a successful selection only if a removed point passes a miss test. Each such probability is at most $\max(q_k,q_m)$: a column in the other $V$ is tested against rows already conditioned to hit that $V$, which only reduces the probability of all zeroes. The total error is $o(g^2)$. The restricted selections use independent blocks to and from the common pool. A shared selected point costs at most $n\max(q_k,q_m)^2=o(g^2)$ in total. Otherwise both internal tests are fresh. The joint bound follows from $f(N-k-m)\le(1+o(1))f(N)$ by monotonicity of the upper tail or the binomial mass formula. This verifies the concentration hypotheses.
+
+For completion reveal only the empty-column indicators in the selection from $X$. The required $V,T$ hits into $R$ fail with probability at most $(k+m)2^{-b}$. Remaining pool rows missing $R$ form $D$, of size between $n/(5L^3)$ and $n/4$ with high probability. At most $n^{1/3}$ columns were entirely missed by $X$ with high conditional probability, by Markov's inequality with bound $O(L)/(n^{1/3}g)$. Ignore those columns when testing hits into $D$ and the centre. Each remaining column from $X$ is independently conditioned nonempty, and other rows have fresh edges there. This suffices by a union bound.
+
+\section{Overlap estimates for larger witnesses}
+We specify all missing rectangles between disjoint named sets. A group of size $i$ hit by every outside row contributes $(1-q_i)^{n-|S|}$, where $S$ is the union of the named sets. Requiring each outside column to receive from that group contributes the same factor, independently. Put
+\[
+ a=\operatorname{round}(L-\log_2 L-1),\quad
+ x=\lambda_a/(2L),\quad m=\lceil L+2\log_2 L\rceil,\quad J(t)=t-1-\ln t.
+\]
+Use $|W|=a,|M|=m$, and $v=|V|,c=|R|$ as below. Each row of the table specifies a weak test. In addition to the empty rectangles, every outside row hits all of $W,V,M$ and $R$ if present. Every group in the last column must send to every outside column.
+\begin{center}\small
+\begin{tabular}{lcccl}
+Case & $v$ & $c$ & Empty blocks & Senders\\\hline
+I &$a+2$&---&$WW,VW,VM$&$V$\\
+II &$v_*$&$a+2$&$WW,VW,VH,RM$&$V,R$\\
+III &$a+1$&$a+2$&$WW,VW,RV,RM$&$R$\\
+IV &$a+1$&$a+2$&$WV,VW,RW,RM$&$R$\\
+V &$a+1$&$a+1$&$WV,VW,RW,MR$&---\\
+\end{tabular}
+\end{center}
+Only in II include an extra group $E$ in $S$, with $H=R\cup E$, $|H|=\lceil tL\rceil$, $t=5/4$, and $v_*=\operatorname{round}(L-\log_2 L-\log_2(t/2))$. Assign $E$ to the centre. The actual target ignores $VE$. The following are the codes and the order of the labels $(W,V,R,M)$, skipping $R$ in I:
+\begin{center}
+\begin{tabular}{lll}
+I&\file{011010111}&ABC\\
+II&\file{0111010111101111}&ABCD\\
+III&\file{0111011110101111}&ABCD\\
+IV&\file{1001111011111011}&BDAC\\
+V&\file{1011011101111101}&ABCD
+\end{tabular}
+\end{center}
+Call a test strong if assigning the remaining points to the centre gives the exact target, and in II each column of $M$ also receives from $V$. Given a weak test, each additional internal hit fails with probability $O(L/n)$, for $O(L)$ tests. Every row hits the centre with failure probability at most $2^{-n+|S|}$ since distinct outside columns stay independent and conditioning a block nonempty only reduces zero probabilities. Thus weak and strong counts $X,Y$ satisfy $\E Y\sim\E X$.
+
+\paragraph{Means.}
+If the empty area is $Q$, the combinatorial factor is $(n)_{|S|}2^{-Q}/\prod s_i!$ with $s_i$ the separate sizes including $E$. Each external test group costs $\exp(-\lambda_{s_i}+o(1))$ per direction. For instance in II the combinatorial factor is asymptotic to
+\[
+ \lambda_a^{a+v}\lambda_v^{|H|}\lambda_c^m
+ \binom{|H|}{c}/(a!v!|H|!m!).
+\]
+Writing $y=\lambda_v/L$ in II and $F=t\ln t-(t-1)\ln(t-1)$, Stirling gives the following values of $L^{-1}\ln\E X$ up to $o(1)$:
+\[
+\begin{array}{cl}
+\mathrm I &\ln2-3J(x)\\
+\mathrm{II}&\ln2-3J(x)-t(\ln2+J(2y/t))+F\\
+\mathrm{III,IV}&\ln2-4J(x)\\
+\mathrm V&2\ln2-4J(x).
+\end{array}
+\]
+Both arguments of $J$ lie in $[1/\sqrt2,\sqrt2]$, where $J<.068$. Since $.625<F<.626<\ln2$, all five expectations exceed $\exp(.15L)$ eventually.
+
+\paragraph{Small overlap and loss of shared constraints.}
+For two supports intersecting in $j$ points, let $I$ count common forbidden coordinates. For $j\le L/2$ the joint weak probability divided by the squared marginal is at most $(1+o(1))2^I$. Indeed retain only hit tests outside the union. Two misses on the same row or column have probability at most $2^{-2L+O(\log L)+j}$ since no test uses $E$ alone. Two-term inclusion-exclusion and multiplication over outside rows and columns cost $1+o(1)$. Dropped tests numbered $O(L)$ and had product $1-o(1)$ in each marginal. The overlap probability is at most $(|S|^2/n)^j$ and $I\le j^2$, proving negligibility for positive small overlaps.
+
+For $j>L/2$, discard all hits at cost $e^{O(L)}$. With $D=\max s_i=L+O(\log L)$, pairs having $\Delta=Dj-I\ge K L\log_2 L$ are negligible by the same overlap probability for large fixed $K$. Assign each forbidden rectangle to one endpoint: the loop to $W$, the two reciprocal arrows one to each core group, and all tree edges to the endpoint farther from the core. Split $VH$ into $VR,VE$. Every group owns one rectangle. If $z_i$ counts its points in the intersection and $p(i)$ is its other endpoint, then
+\[
+ \Delta\ge\sum_i z_i(D-z_{p(i)}).
+\]
+For smaller $\Delta$, some $z_i=\Omega(L)$, and following parents forces every core group to have $D-O(\log L)$ common-support points. At most $\Delta$ forbidden coordinates on this intersection are lost in the other pattern. In I--III only $W'$ has a bidirectionally empty square, so each point of the intersected $W$ outside $W'$ loses a direction with each other such core point or retained point, counting pairs at most twice. Thus $|W\setminus W'|=O(\log L)$. In IV--V all but $O(L\log L)$ cross pairs of the intersected $W,V$ must be in opposite groups $W',V'$, the only reciprocal pair. Choose a $W$ point with $O(\log L)$ losses, then a correctly aligned $V$ point with the same bound. This gives alignment up to exchange and $O(\log L)$ exceptions.
+
+\paragraph{Near cores.}
+Condition on the first weak event. Any specified set of $b$ formerly unforced zeroes has probability at most $2^{-b}$, by independence of the disjoint nonempty blocks. In I--III, $V$ is exactly the outside-$W$ rows missing $W$. In III, $R$ is all rows missing $V$. In I or III, $M$ is the set of remaining columns missed by the designated sender. Thus a strong extension is unique given $W$. In II, $H$ is precisely the columns outside $W,V$ missed by $V$ and $M$ is determined by $R$ outside $W,V,H$. There are at most $\binom{|H|}c$ extensions.
+
+For $d=|W'\setminus W|\ge1$ every new point must lack both directions with the retained $a-d$ points. Inside the old support at least one direction is new, outside both are new. The conditional expected number of such cores is bounded by
+\[
+ \sum_{1\le d\le K'\log L}
+ [a(|S|2^{-(a-d)}+n2^{-2(a-d)})]^d\le n^{-1}L^{O(1)} .
+\]
+Even multiplied by $\exp(FL+o(L))$ this vanishes. In IV--V the core determines $R$ as the rows outside $V$ missing $W$, then $M$ by missed columns in IV or rows missing $R$ in V. Internal changes have $\exp(O(\log^2 L))$ choices. Each new outside point has at most $2n$ choices and must lack both directions with $L-O(\log L)$ retained opposite points. Summing costs at most $\exp(O(\log^2 L))=o(\E X)$, also allowing exchange.
+
+\paragraph{Case II with identical core.}
+When both witnesses are strong and $W'=W$, the sets $V,H$ coincide. For $d=|R'\setminus R|\le3\log_2 L$ there are only $\exp(O(\log^2 L))$ choices. For larger $d$, still conditioning only on the first weak event, put
+$\rho=q_c(1-2^{-d})/(1-q_c)$.
+Each row outside $S$ misses $R'$ with conditional probability $\rho$, and independently the reverse column is missed by $R'$ with that same probability. Each old $M$ column is missed with probability $2^{-d}$. Let $Z$ count missed columns in $M$ and outside $S$. A second strong witness requires $Z\ge m$ and all outside rows hitting $R'$. Bounding the indicator by $2^{Z-m}$ gives joint probability at most
+\[
+ 2^{-m}(1-\rho^2)^{n-|S|}(1+2^{-d})^m .
+\]
+Summing over $R'$ costs at most $\exp(FL+o(L))$, so this part vanishes. All near-core contributions are therefore $\E X\cdot o(\E X)$. Together the bounds give $\mathrm{Var}(Y)=o((\E Y)^2)$.
+
+\paragraph{Three extensions of I.}
+A centre split gives \file{0111010111111111}: with high probability every row has at least $n/3$ successors, only $O(L)$ outside the centre. Random balanced-in-expectation two-colouring of the centre misses a colour in some row with probability at most $2n2^{-n/4}$.
+
+For \file{0011111101101111} use $W=A,V=C,M=D$ and choose $B$ as the first $m$ outside columns missed by $W$. Given a weak test their expected number is $(2x+o(1))L$, so enough exist with high probability. Non-$W$ rows hit $B$ except with probability at most $n2^{-m}$, since the selection uses only $W$ rows and the $V$ blocks are conditioned nonempty. Each $W$ row hits at least $n/3$ outside points with high probability before selection; removing $m$ still leaves a centre hit. Other hits follow as above.
+
+For \file{0111010111111101} set $A=W,B=V$ and let $C$ be the first $\lfloor L/2\rfloor$ points of $M$. Put all rows outside $A,B,C$ missing $C$ into $D$. Given a weak test, outside rows miss $C$ independently with probability $(q_{|C|}-q_m)/(1-q_m)$. Internal rows except $B$ hit $C$ with high probability by the union bound. Hence $n^{.4}\le |D|\le n^{.6}$ with high probability. To handle the adaptive choice, for every possible $C$ expose its columns alone. If at least $n^{.4}$ rows outside $C$ miss it, every row hits at least a quarter of that missed-row set except with probability $n\exp(-\Omega(n^{.4}))$. Union over $n^{|C|}$ choices still succeeds. Removing $B$ leaves hits into $D$, and the minimum outdegree bound gives centre hits. The fixed-test failure argument applies before intersecting with these uniform events.
+
+\section{Two marked successes and a double obstruction}
+\paragraph{One free row.}
+For \file{0011111100111011} and \file{0011101100111011} we require five missing arrows in common: $AA,AB,CA,CB,DB$. The second also lacks $BB$. Take a marked $s$-set with $B=\{x\}$, $A=S\setminus B$, $s=\lceil\log_2(n/(1.4L))\rceil$, $q=2^{-s}$, $a=nq/L$, $m=\lceil1.01L\rceil$. Require every $A$ row to miss $S$, and $x$ to hit $A$ and have the prescribed loop bit. Outside $S$ forbid hitting only $x$, and require exactly $m$ rows missing $S$. Write $N=n-s$. The internal and external probabilities are
+\[
+ p_0=2^{-s(s-1)}(1-2^{1-s})/2,\qquad
+ w=\binom Nm q^m(1-2q)^{N-m}.
+\]
+For their count $Y$, Stirling gives
+\[
+ L^{-1}\ln\E Y=1+\ln(2a)-2a+1.01(1+\ln(a/1.01))+o(1).
+\]
+The concave main term exceeds $.56$ at both endpoints $.7,1.4$.
+
+Disjoint tests use disjoint columns. At overlap $j$, the internal joint bound is $16p_0^2 2^{j^2}$. To retain the external cost, give a row weight zero for the forbidden pattern, $z=m/(Nq)$ for a complete miss and one otherwise. Its mean is $g=1+(z-2)q$ and
+$z^{-m}g^N/w\sim m!e^m/m^m=O(\sqrt L)$ by factorial expansion. For $1\le j\le s/2$ a row outside the union has expected product $g^2+O(2^{-2s+j})$ since a pair of special patterns specifies the union. After fixing the internal squares, a row in just one square has at least $s-j-1$ untested nonmark bits in the other test, so its mean weight is at most $1+O(2^{j-s})$. Multiplying gives a joint external bound $O(L)w^2$. The normalized sum is at most $O(L)\sum_{j\ge1}(s^2 2^{s/2}/n)^j=o(1)$.
+
+For $d=s-j$ between 1 and $s/2$, retain only the first external test outside the union. There must be between $m-d$ and $m$ misses. Its probability is at most $z^{-m}\max(1,z)^d g^{N-d}\le O(\sqrt L)K^dw$ for a constant $K$. There are at most $s(sn)^d$ second choices per first candidate. The normalized bound becomes
+\[
+ \frac{O(s\sqrt L)}{\E Y}
+ \sum_{1\le d\le s/2}(Ksn)^d 2^{-s(s-1)+(s-d)^2}=o(1).
+\]
+Indeed $d=1$ costs $O(L^2)$ inside the sum, and the rest is bounded by $2^s\sum_{d\ge2}(Ksn2^{-3s/2})^d=O(L^4)$. Different marks on the same set conflict since only the mark hits $A$. Thus the count concentrates. Complete misses form $C$; split other outside rows by the mark bit into centre and $D$. As in Proposition 2 both have linear size, and the remaining failure bound is $n2^{-m}+o(1)$.
+
+\paragraph{Two destinations.}
+For \file{0111010011111111} the misses are $AA,BA,BC,BD$. All four labels are protected. Put $a=|A|,b=|B|$. Both lie in $[h,\lceil8L\rceil]$ with high probability: use an empty square for $A$, and if $B$ is too large use an empty rectangle from $\lceil8L\rceil$ rows to $2h$ columns in $C,D$. For fixed $A,B$, exactly their rows miss $A$, and all rows hit $B$. Expose those columns. Among remaining columns let $K$ count those entirely missed by $B$, a binomial with parameters $n-a-b,q_b$. They must admit a bipartition hit on both sides by every non-$B$ row: extend the two fibres arbitrarily. The conditional probability is at most
+\[
+ G(K)=\min(1,2^K\exp[-2(n-b)2^{-K/2}]).
+\]
+Put $l=L-\log_2 L$. For every fixed $t>1$, $G(K)\le C_t t^{K-2l}$: for $K<2l$ write $u=2l-K$, and bound the log ratio by $2L\ln2-2(n-b)L2^{u/2}/n+u\ln t$ for large $u$, using $G\le1$ for bounded $u$. Thus the candidate expectation at these sizes is at most
+\[
+ C'_t t^{-2l}e^{(t-2)\lambda_b}2^{a+b}
+ \pi_{\lambda_a/2}(a)\pi_{\lambda_a/2}(b).
+\]
+Here the hit requirements cost $(1-q_a)^{n-a-b}(1-q_b)^n$, and the empty block to $A$ costs $q_a^{a+b}$. For $b>l+12$ take $t=1024$: the factor $2^{-20l+16L+O(1)}e^{L/4}$ is exponentially small. Otherwise take $t=2$. For $a>l+12$, $\lambda_a/2\le L/8192$ and $(e\lambda_a/(2a))^a$ beats $2^{a+12}$. On the remaining range sum $2^{a+b-2l}$ geometrically, using $O(L^{-1/2})$ for each mass. This proves vanishing.
+
+\section{Four internal patterns and the last reversal}
+Use labels $V,R,T,D$ and a centre. Every row hits $T,D$ and the centre. Both $V,R$ miss $V$; their hit bits to $R$ are respectively $i,j$. The $T$ row misses both $V,R$, and $D$ hits $V$ only among the pair. In the order $(i,j)=(0,0),(0,1),(1,0),(1,1)$ these give the four codes of Section 3 in reading order. In the last type replace the miss $TV$ by $VT$, restoring $TV$. This gives \file{0011110101111101}.
+
+\paragraph{Reduction to one mark.}
+Write $k=|V|,b=|R|,m=|T|$. In every case $V,T$ are protected, hence $k,m\ge h$ apart from a negligible event. For $i=0$ in the original patterns, the square of $V$ and both directions between $V,R$ are empty. Every outside row missing $V$ misses $R$. For $b\ge2$ the expected number of such pairs at given sizes is at most
+\[
+ \frac{\lambda_k^k}{k!}\frac{(nq_k^2)^b}{b!}
+ e^{-3q_k(n-k-b)/4}.
+\]
+As $nq_k^2=o(1)$ uniformly, summation over $b\ge2$ costs at most $O(4^{-k}\lambda_k^{k+2}e^{-3\lambda_k/4}/k!)=O(k^{3/2}3^{-k})$ by maximizing in $\lambda_k$.
+
+For $i=1$, including the reversed type, the forced area is at least $k^2+km+kb+mb$. Every $V$ row hits $R$ and all outside rows hit $V,T$. With $u=2^{-b}$ and $\mu$ as in Appendix A, the expectation is bounded by
+\[
+ (1+o(1))\pi_{(1-u)\mu}(k)\pi_{u\mu}(m)\mu^b/b!.
+\]
+For $2\le b\le10\log_2 L$ the last weights sum to $\exp(O(\ln^2 L))$. If $\mu>2L$ then $k\le L$ and the first mean is at least $1.5L$, giving exponential decay. Otherwise the second mean is at most $L/2$, giving an exponentially small tail for $m\ge h$. For $k>2L$ the first factor also has an exponential tail in $k$. For larger $b$, summing the second mass over $m\ge h$ costs at most $(eu\mu/h)^h\le2^{-bh/2}$ by the Poisson tail bound and $\mu=O(L^3)$. The weighted sum is at most $\exp(\mu2^{-h/2})-1$, negligible even after summing over $k\le2L$; beyond this use the first tail again.
+
+For the reversed type with $R=\{x\}$, precisely $V$ and $x$ miss $V$. Specifying just $V,x$ costs in expectation at most
+\[
+ \binom nk n q_k^{k+1}2^{-k}(1-q_k)^{n-k-1}
+ \le(1+o(1))\pi_{\lambda_k}(k)\lambda_k2^{-k}.
+\]
+The sum for $k\ge h$ tends to zero. This settles the remaining zero case.
+
+\paragraph{Proof of Theorem 3.}
+In each unreversed pattern put $S=V\cup\{x\}$ with $R=\{x\}$. All bits inside $S$ are specified. Outside it the only forbidden pattern is hitting just $x$. Complete misses form exactly $T$. Thus the witness expectation at every size is identical to that of Proposition 2. For the principal size $s$ of Section 3, $\lambda_s/s$ lies between $2/3$ and $4(s+1)/(3s)$. All smaller sizes have ratio at least $4/3$, all larger ones at most $2/3$. Dominated convergence eliminates those sizes. If $|z|>3\sqrt{\ln s}$, use $a-1-\ln a\ge(a-1)^2/5$ on this range of ratios to see that the principal expectation and $H$ both vanish. Otherwise Stirling gives
+\[
+ \E X_s=(1+o(1))\sqrt{s/(2\pi)}e^{-z^2/2}
+\]
+uniformly, since the cubic remainder is $O((\ln s)^{3/2}/\sqrt s)$.
+
+For $b=0$ or $\lceil3\log_2 s\rceil$, count witnesses with $s+b\le |T|\le2s$. The lower threshold $s$ gives a necessary test up to negligible error: for a smaller $T$ the fresh columns allow all rows to hit it with probability at most $e^{-\lambda_s}$; the upper tail beyond $2s$ is exponentially small. For the stricter cutoff the completion failure probability per witness is $O(s^{-2}+1/n)$ by Proposition 2 and the binomial variance bound. Even after multiplication by $O(\sqrt s)$ both errors vanish.
+
+For either cutoff the conditional binomial probability is $(1+o(1))\Phi(z)$. Indeed through $2s$ its mass divided by $\pi_{\lambda_s}$ is $1+o(1)$ uniformly by expanding falling factorials. On $|j-\lambda_s|\le8\sqrt{s\ln s}$ Stirling gives mass
+\[
+ (1+o(1))(2\pi s)^{-1/2}\exp[-(j-\lambda_s)^2/(2s)].
+\]
+The complementary binomial tails are at most $2s^{-32+o(1)}$ by the exponential moment bound, negligible relative to $\Phi(z)\ge c s^{-9/2}/\sqrt{\ln s}$. The normal density varies by a factor $1+o(1)$ on each mesh interval. The cutoff shift changes the log normal tail by $O((1+|z|)b/\sqrt s)=o(1)$, by the normal tail ratio bound obtained by integration by parts.
+
+Pool the eligible events for a subset $J$ of types, with total mean $(1+o(1))|J|H$. The positive-overlap estimates of Proposition 2 now have $\lambda_s$ in place of $s$ in the exponent, and $\ln I=s+o(s)$. They decay exponentially, even after multiplication by $O(s)$ for the squared mean and by 16 for ordered type pairs. Different types conflict on the same set, and only the all-zero type allows different marks there.
+
+Order the events $E_i$, of probabilities $p_i$. Let $D_i$ mean none earlier occurred and $F_i$ mean none earlier on disjoint supports occurred. Then $D_i\subseteq F_i$ and $F_i$ is independent of $E_i$. Subtracting the two expressions with $F_i$ and taking a union bound gives
+\[
+ |\Prb(E_i\cap D_i)-p_i\Prb(D_i)|
+ \le \sum_{j<i:S_i\cap S_j\ne\varnothing}
+ [\Prb(E_i\cap E_j)+p_i p_j].
+\]
+The product terms sum to at most $(\sum p_i)^2s^2/n=o(1)$. Iterating $\Prb(D_{i+1})=\Prb(D_i)-\Prb(E_i\cap D_i)$ now gives void probability $\prod_i(1-p_i)+o(1)=e^{-|J|H}+o(1)$ since $\max p_i\le2^{-s^2}$. The relative mean error still gives absolute error $o(1)$ for unbounded $H$ by boundedness of $t e^{-t/2}$. Inclusion-exclusion completes the joint proof and the classification.

@@ -13,10 +13,10 @@
 \begin{center}
 {\LARGE\bfseries A Complete Asymptotic Classification of\\[3pt] Small Central Kripke Frames and the\\[3pt] Onset of Probability Oscillations\par}
 \medskip
-{\small Integrated research draft, version 0.1 \quad December 2026}
+{\small Integrated research draft, version 0.2 \quad December 2026}
 \end{center}
 \begin{abstract}
-How small can a fixed target be if its probability of occurring as a surjective bounded-morphic image of a random frame fails to converge? In the fair labelled model with loops, we obtain five vertices for central targets. All 104 four-vertex classes have a zero or one limit. Among 3,044 five-vertex classes we obtain 2,966 zero limits, 74 one limits and four oscillations. Each oscillating probability has the entire unit interval as its set of subsequential limits. The four image events on a common source are asymptotically independent. We give a direct proof of oscillation for one target and describe how the accompanying proofs and finite census yield the classification.
+How small can a fixed target be if its probability of occurring as a surjective bounded-morphic image of a random frame fails to converge? In the fair labelled model with loops, we obtain five vertices for central targets. All 104 four-vertex classes have a zero or one limit. Among 3,044 five-vertex classes we obtain 2,966 zero limits, 74 one limits and four oscillations. Each oscillating probability has the entire unit interval as its set of subsequential limits. The four image events on a common source are asymptotically independent. We give a direct proof of oscillation for one target and combine structural criteria with an exhaustive finite census to obtain the classification.
 \end{abstract}
 \section{The classification problem}
 Let $G_n$ have vertex set $[n]$. Each ordered pair, including each loop, belongs to its relation independently with probability $1/2$. Write $R_G(v)$ for the successors of $v$. For a finite target $F$, put
@@ -37,7 +37,7 @@ Order & Classes & Limit zero & Limit one & No limit\\\hline
 5&3,044&2,966&74&4
 \end{tabular}
 \end{center}
-\noindent\textbf{Proof status.} This draft uses the companion proofs listed in Section 5. The finite counts have been checked computationally. The asymptotic arguments remain subject to independent review. No claim of bibliographic priority is made.
+\noindent\textbf{Proof status.} Appendices A--F give the classification arguments. The finite counts have been checked computationally. The asymptotic arguments remain subject to independent review. No claim of bibliographic priority is made.
 \newpage
 \section{Why five vertices suffice}
 Consider the target with centre $U$ and peripheral vertices $A,B,C,D$. Every row reaches $C,D,U$. The first three peripheral rows miss both $A$ and $B$, while $D$ reaches $B$ but misses $A$. The centre reaches both.
@@ -85,7 +85,7 @@ For a fixed eligible witness use $\{x\},S\setminus\{x\},T$ as the fibres of $A,B
 The expected number of failed eligible witnesses is $o(\E Y)$. Markov's inequality and concentration of $Y$ finish the proof. \hfill$\square$
 
 \subsection*{Minimality}
-The lower bound uses only the first four rows of Theorem 1, proved in the companion four-vertex manuscript. A one-point central target is reflexive and is an image exactly when the source is serial. Its failure probability is at most $n2^{-n}$. The classifications at orders two through four leave no nonconvergent class. Together with Proposition 2 this proves that the least order is five. This deduction is independent of the classification of the other five-vertex targets.
+The lower bound uses only the first four rows of Theorem 1, established in Appendices A--D. A one-point central target is reflexive and is an image exactly when the source is serial. Its failure probability is at most $n2^{-n}$. The classifications at orders two through four leave no nonconvergent class. Together with Proposition 2 this proves that the least order is five. This deduction is independent of the classification of the other five-vertex targets.
 
 \newpage
 \section{A common probability profile}
@@ -107,9 +107,9 @@ For any nonempty subset $J$ of these four targets, the probability that all memb
 \]
 The approximation concerns absolute errors along the full sequence of orders.
 
-\noindent\textit{Proof outline.} The four internal patterns on a marked set are the empty matrix, the marked loop alone, the marked column without the loop, and the full marked column. Each fixes $s^2$ bits. The companion arguments exclude multiple preimages of the distinguished label when a singleton is needed. The common external test is the one in Proposition 2. Only the principal size matters. The first factor in $H$ approximates the mean witness count, and $\Phi(z)$ accounts for the number of outside rows missing the whole set. Upper and lower cutoffs differ by $O(\log s)$.
+\noindent\textit{Proof outline.} The four internal patterns on a marked set are the empty matrix, the marked loop alone, the marked column without the loop, and the full marked column. Each fixes $s^2$ bits. The reductions in Appendix F exclude multiple preimages of the distinguished label when a singleton is needed. The common external test is the one in Proposition 2. Only the principal size matters. The first factor in $H$ approximates the mean witness count, and $\Phi(z)$ accounts for the number of outside rows missing the whole set. Upper and lower cutoffs differ by $O(\log s)$.
 
-Combining the candidates for $J$ multiplies their mean by $|J|$. Different patterns on the same set conflict. For intersecting distinct sets the shared-coordinate estimate of Proposition 2 applies to each pair of types. The void-probability recursion in the companion proof gives $e^{-|J|H}+o(1)$ for absence of every member of $J$. Inclusion-exclusion gives the assertion.
+Combining the candidates for $J$ multiplies their mean by $|J|$. Different patterns on the same set conflict. For intersecting distinct sets the shared-coordinate estimate of Proposition 2 applies to each pair of types. The void-probability recursion in Appendix F gives $e^{-|J|H}+o(1)$ for absence of every member of $J$. Inclusion-exclusion gives the assertion.
 
 For $0<u<1$ put $\mu=-\ln(1-u)$ and $c=-2\ln(\mu\sqrt{2\pi})$. Taking
 \[
@@ -124,19 +124,21 @@ On $r$ peripheral vertices there are $2^{r^2}$ labelled relations. For a permuta
 \]
 The orbit audit also regenerates all 65,536 labelled matrices and checks disjointness.
 
-The five-vertex census first excludes 2,820 classes by degree or local missing-edge bounds and another 121 by composition with vanishing proper images. Further obstructions settle 25 more zero limits. The positive side uses complete cores, fibre splitting, missing forests and forced fibres. The final five positive cases use a second moment with a separate estimate for nearly coincident cores. See the proof index below for the assignment of each rule. This finite bookkeeping depends on the mathematical validity of those rules.
+For a short decision procedure we apply the same structural rules at every order. Obstructions and the forest construction leave only two four-point cases and 25 five-point cases. Appendix A gives the counts, and Appendices B--F prove the rules and resolve the exceptions. The original enumeration uses a finer subdivision of proof methods. The two procedures agree on every five-point verdict.
 
-\section{Proof index and scope}
-The accompanying files are part of this draft. The present article gives an integrated account; full proofs of Theorems 1 and 3 remain distributed across the following supplements in the paper directory.
-\begin{itemize}\raggedright
-\item \file{manuscript.tex}: classification through order four.
-\item \file{FIVE_POINT_CENSUS_ZH.md}: rule-by-rule proof index, including the last cases in \file{LAST_FIVE_POSITIVE_ZH.md}.
-\item \file{FIVE_POINT_PROFILE_ZH.md}, \file{MARKED_LOOP_PAIR_ZH.md}, \file{THIRD_OSCILLATION_ZH.md} and \file{FOURTH_OSCILLATION_ZH.md}: the profile, singleton reductions and joint law.
-\end{itemize}
-Run \file{python experiments/final_five_audit.py} from the repository root. The file \file{experiments/results/five_point_fair.csv} records the canonical code, limit class and first applicable rule.
+\section{Relation to earlier work}
+Le Bars [1] used a kernel variant to disprove a modal zero-one law. Goranko [2, Section 3] records a formula whose validity probability fails to converge. On a frame with universal two-step reachability, a countervaluation amounts to an independent set with a marked point whose successors all hit the rest of the set. For that test an outside vertex fails if the mark reaches it and it misses the remaining set. In Proposition 2 it fails if it reaches only the mark within the set. Both failures have probability $2^{-s}$ for a fixed marked set of size $s$, but they constrain different coordinates. The fixed target further requires every row to hit the complete-miss fibre. This extra condition produces the normal factor in Theorem 3.
 
-Le Bars [1] already established failure of a modal zero-one law by a kernel variant. Goranko [2] explains the role of finite central images. Our minimality statement concerns the order of a fixed central image target. It does not give a lower bound on formula complexity or decide finite axiomatizability.
+Schamm [3] studied partition expectations and the sixteen labelled peripheral relations at order three. Here the unit of classification is an isomorphism class of a fixed central target. Minimality concerns the order of that target. It neither bounds the length of a modal formula nor decides the axiomatization problems in [2, Section 4].
+
+{\raggedright\small
+\noindent\textbf{Reproduction.} In the experiments directory run the two checks:\\
+\file{python integrated_census.py} and \file{python final_five_audit.py}.\\
+The second checks \file{results/five_point_fair.csv}.\par}
 \par\medskip
 \noindent [1] J.-M. Le Bars. The 0-1 law fails for frame satisfiability of propositional modal logic. LICS 2002, 225--234.\par
 \noindent [2] V. Goranko. The modal logic of almost sure frame validities in the finite. Advances in Modal Logic 13 (2020), 249--268.
+\par
+\noindent [3] R. F. Schamm. Zero-One Laws and Almost Sure Validities on Finite Structures. MSc dissertation, Rand Afrikaans University, 2002, Sections 3.3.5--3.3.6.
+\input{SMALL_PROOFS.tex}
 \end{document}
