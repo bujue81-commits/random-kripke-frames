@@ -19,6 +19,12 @@ python experiments/integrated_census.py
 python experiments/final_five_audit.py
 ```
 
+## Beyond the review copy
+
+The [six-point working note](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) studies minimal vanishing images and a family of missing cycles. The preliminary fair-model sieve leaves 594 of 291,968 six-point central classes unresolved. See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv) and [remaining six-point codes](experiments/results/six_point_open.txt). This work is separate from the v0.3 paper.
+
+With NumPy installed, run `python experiments/six_point_coverage.py` followed by `python experiments/six_point_crosscheck.py`.
+
 ## Probability model
 
 For each n, let
