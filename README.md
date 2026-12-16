@@ -1,6 +1,23 @@
 # Random Kripke Frames
 
-Research project on rigorous first-moment proofs and Lean formalization for selected three-point central frames in random finite Kripke frames. The candidate search itself has a 2002 precursor; see the related-work audit.
+This branch studies surjective bounded-morphic images of random labelled Kripke frames. Its scope includes the fair-model classification of central targets through five vertices and selected Lean formalizations.
+
+## Review copy v0.3
+
+- [English paper with six proof appendices (PDF)](paper/SMALL_CENTRAL.pdf)
+- [Review bundle with source, CSV and Python checks (ZIP)](paper/Small-Central-Review-v0.3.zip) and [review instructions](paper/REVIEW_COPY.md)
+- [Five-point classification table](experiments/results/five_point_fair.csv) and [proof index in Chinese](paper/FIVE_POINT_CENSUS_ZH.md)
+- [Literature notes](docs/FIVE_POINT_LITERATURE_ZH.md) and [earlier work](docs/RELATED_WORK.md)
+
+The draft reports 2,966 zero limits, 74 one limits and four nonconvergent probabilities among 3,044 five-point central targets. Finite checks reproduce the census. The asymptotic proofs await independent review and are not covered by the Lean checks.
+
+From the repository root, run the following with Python 3.11 or later and assertions enabled.
+
+```sh
+python experiments/standalone_referee.py
+python experiments/integrated_census.py
+python experiments/final_five_audit.py
+```
 
 ## Probability model
 
