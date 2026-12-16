@@ -41,6 +41,21 @@ def signature_reserve(matrix):
     return False
 
 
+def split_fibre(matrix):
+    # A universal centre can split in either construction. In the
+    # two-stage construction the rows missing A can also split.
+    for i, j in permutations(range(len(matrix)), 2):
+        if i >= j or matrix[i] != matrix[j] or not all(row[j] for row in matrix):
+            continue
+        if not all(row[i] for row in matrix):
+            continue
+        smaller = [row[:j] + row[j+1:] for k, row in enumerate(matrix) if k != j]
+        code = canonical(smaller)
+        if code == '011011101' or (code == '011010111' and all(matrix[i])):
+            return True
+    return False
+
+
 def census():
     counts = Counter()
     unresolved = []
@@ -54,19 +69,25 @@ def census():
         rows = [sum((1-edge) << j for j, edge in enumerate(row[1:]))
                 for row in matrix[1:]]
         old, excess = classify(rows)
+        positive = complete_core_signature(matrix)
+        reserve = signature_reserve(matrix)
+        split = split_fibre(matrix)
+        if (old or excess) and (positive or reserve or split):
+            raise AssertionError(key)
         if old or excess:
             counts['direct zero'] += 1
             continue
         size = vanishing_image(matrix)
-        positive = complete_core_signature(matrix)
-        if positive and size:
+        if (positive or reserve or split) and size:
             raise AssertionError(key)
         if size:
             counts['quotient zero'] += 1
         elif positive:
             counts['core one'] += 1
-        elif signature_reserve(matrix):
+        elif reserve:
             counts['reserve one'] += 1
+        elif split:
+            counts['split one'] += 1
         else:
             unresolved.append(key)
     if len(seen) != 3044 or counts['direct zero'] != 2820:
