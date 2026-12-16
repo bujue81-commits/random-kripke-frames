@@ -100,16 +100,22 @@ def blocked_witness(matrix):
     return False
 
 
-def local_permutation(matrix):
-    # Each selected column contributes one missing edge, and no
-    # outside row may miss just one selected destination.
+def local_permutation(matrix, exceptions=False):
     for mask in range(1, 1 << (len(matrix)-1)):
         core = {j+1 for j in range(len(matrix)-1) if mask >> j & 1}
-        if any(sum(1-matrix[i][j] for i in core) != 1 for j in core):
+        missed = [{j for j in core if not row[j]} for row in matrix]
+        if any(len(missed[i]) != 1 for i in core):
             continue
-        if all((sum(1-edge for j, edge in enumerate(row) if j in core) == 1)
-               == (i in core) for i, row in enumerate(matrix)):
+        if set().union(*(missed[i] for i in core)) != core:
+            continue
+        singles = [i for i in range(len(matrix)) if i not in core and len(missed[i]) == 1]
+        if not singles:
             return True
+        if exceptions:
+            free = [i for i in singles if all(matrix[j][i] for j in core)]
+            if (all(not matrix[i][i] for i in free)
+                    and len({next(iter(missed[i])) for i in free}) == len(free)):
+                return True
     return False
 
 
@@ -137,10 +143,11 @@ def census():
         double_zero = patterns.get(key) == 'double zero'
         blocked = blocked_witness(matrix)
         perm_zero = local_permutation(matrix)
+        extended = local_permutation(matrix, exceptions=True)
         oscillates = key == '0011001100110111'
-        if oscillates and (old or excess or blocked or perm_zero or predicts_one or double_zero):
+        if oscillates and (old or excess or blocked or extended or predicts_one or double_zero):
             raise AssertionError(key)
-        if (old or excess or double_zero or blocked or perm_zero) and predicts_one:
+        if (old or excess or double_zero or blocked or extended) and predicts_one:
             raise AssertionError(key)
         if old or excess:
             counts['direct zero'] += 1
@@ -164,6 +171,8 @@ def census():
             counts['blocked zero'] += 1
         elif perm_zero:
             counts['local permutation zero'] += 1
+        elif extended:
+            counts['exception zero'] += 1
         elif oscillates:
             counts['oscillates'] += 1
         else:
