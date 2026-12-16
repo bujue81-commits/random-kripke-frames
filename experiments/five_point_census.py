@@ -26,14 +26,33 @@ def vanishing_image(matrix):
     return None
 
 
-def signature_reserve(matrix):
+def missing_forest(matrix, large):
+    # Each absent arrow gives an undirected edge, retaining loops and multiplicity.
+    component = {i: i for i in large}
+    for i in large:
+        for j in large:
+            if matrix[i][j]:
+                continue
+            old, new = component[i], component[j]
+            if old == new:
+                return False
+            for vertex in large:
+                if component[vertex] == old:
+                    component[vertex] = new
+    return True
+
+
+def signature_reserve(matrix, allow_forest=False):
     labels = range(len(matrix))
     for flags in product((0, 1), repeat=len(matrix)-1):
         small = [j for j in labels if j and flags[j-1]]
         large = [j for j in labels if j not in small]
         sources = {i for i in large if any(not matrix[i][j] for j in large)}
-        if any(sum(1-matrix[i][j] for i in large) > int(j not in sources)
-               for j in large):
+        if allow_forest:
+            if not missing_forest(matrix, large):
+                continue
+        elif any(sum(1-matrix[i][j] for i in large) > int(j not in sources)
+                 for j in large):
             continue
         reps = [j for j in large if j not in sources and all(row[j] for row in matrix)]
         if len({tuple(matrix[i][j] for j in small) for i in reps}) == 2**len(small):
@@ -71,14 +90,17 @@ def census():
         old, excess = classify(rows)
         positive = complete_core_signature(matrix)
         reserve = signature_reserve(matrix)
+        forest = signature_reserve(matrix, allow_forest=True)
+        if reserve and not forest:
+            raise AssertionError(key)
         split = split_fibre(matrix)
-        if (old or excess) and (positive or reserve or split):
+        if (old or excess) and (positive or forest or split):
             raise AssertionError(key)
         if old or excess:
             counts['direct zero'] += 1
             continue
         size = vanishing_image(matrix)
-        if (positive or reserve or split) and size:
+        if (positive or forest or split) and size:
             raise AssertionError(key)
         if size:
             counts['quotient zero'] += 1
@@ -88,6 +110,8 @@ def census():
             counts['reserve one'] += 1
         elif split:
             counts['split one'] += 1
+        elif forest:
+            counts['forest one'] += 1
         else:
             unresolved.append(key)
     if len(seen) != 3044 or counts['direct zero'] != 2820:
