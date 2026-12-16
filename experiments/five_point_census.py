@@ -26,6 +26,21 @@ def vanishing_image(matrix):
     return None
 
 
+def signature_reserve(matrix):
+    labels = range(len(matrix))
+    for flags in product((0, 1), repeat=len(matrix)-1):
+        small = [j for j in labels if j and flags[j-1]]
+        large = [j for j in labels if j not in small]
+        sources = {i for i in large if any(not matrix[i][j] for j in large)}
+        if any(sum(1-matrix[i][j] for i in large) > int(j not in sources)
+               for j in large):
+            continue
+        reps = [j for j in large if j not in sources and all(row[j] for row in matrix)]
+        if len({tuple(matrix[i][j] for j in small) for i in reps}) == 2**len(small):
+            return True
+    return False
+
+
 def census():
     counts = Counter()
     unresolved = []
@@ -50,6 +65,8 @@ def census():
             counts['quotient zero'] += 1
         elif positive:
             counts['core one'] += 1
+        elif signature_reserve(matrix):
+            counts['reserve one'] += 1
         else:
             unresolved.append(key)
     if len(seen) != 3044 or counts['direct zero'] != 2820:
