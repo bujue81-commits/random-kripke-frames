@@ -7,6 +7,19 @@ from local_missing_core import classify
 from manuscript_census_crosscheck import POSITIVE4, ZERO3
 
 
+def forced_patterns():
+    patterns = {}
+    for name, missing in (
+        ('parallel one', [(1, 1), (2, 1), (3, 3), (4, 3)]),
+        ('chain one', [(1, 1), (2, 1), (3, 2), (4, 3)]),
+    ):
+        matrix = [[1]*5 for _ in range(5)]
+        for i, j in missing:
+            matrix[i][j] = 0
+        patterns[canonical(matrix)] = name
+    return patterns
+
+
 def canonical(matrix):
     return min(''.join(str(matrix[i][j]) for i in order for j in order)
                for order in permutations(range(1, len(matrix))))
@@ -76,6 +89,7 @@ def split_fibre(matrix):
 
 
 def census():
+    patterns = forced_patterns()
     counts = Counter()
     unresolved = []
     seen = set()
@@ -94,13 +108,13 @@ def census():
         if reserve and not forest:
             raise AssertionError(key)
         split = split_fibre(matrix)
-        if (old or excess) and (positive or forest or split):
+        if (old or excess) and (positive or forest or split or key in patterns):
             raise AssertionError(key)
         if old or excess:
             counts['direct zero'] += 1
             continue
         size = vanishing_image(matrix)
-        if (positive or forest or split) and size:
+        if (positive or forest or split or key in patterns) and size:
             raise AssertionError(key)
         if size:
             counts['quotient zero'] += 1
@@ -112,6 +126,8 @@ def census():
             counts['split one'] += 1
         elif forest:
             counts['forest one'] += 1
+        elif key in patterns:
+            counts[patterns[key]] += 1
         else:
             unresolved.append(key)
     if len(seen) != 3044 or counts['direct zero'] != 2820:
