@@ -21,9 +21,17 @@ python experiments/final_five_audit.py
 
 ## Beyond the review copy
 
-The [six-point working note](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) studies minimal vanishing images and a family of missing cycles. The preliminary fair-model sieve leaves 594 of 291,968 six-point central classes unresolved. See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv) and [remaining six-point codes](experiments/results/six_point_open.txt). This work is separate from the v0.3 paper.
+The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 six-point central targets in the fair model. The subsequent drafts classify 132 more. The current totals are **290,981 zero limits, 501 one limits, 24 oscillating cases and 462 open cases**. These asymptotic arguments await independent review.
 
-With NumPy installed, run `python experiments/six_point_coverage.py` followed by `python experiments/six_point_crosscheck.py`.
+| Working note | New zero | New one | New oscillating | Remaining |
+|---|---:|---:|---:|---:|
+| [Splitting a five-point target](paper/SIX_POINT_SPLITS_ZH.md) | 34 | 0 | 24 | 536 |
+| [Replicating centres](paper/SIX_POINT_CENTRES_ZH.md) | 0 | 19 | 0 | 517 |
+| [Two restricted columns](paper/SIX_POINT_TWO_COLUMNS_ZH.md) | 0 | 12 | 0 | 505 |
+| [A marked row and a third column](paper/SIX_POINT_MARKED_THIRD_ZH.md) | 0 | 14 | 0 | 491 |
+| [A family of 32 targets](paper/SIX_POINT_CHAIN_ZH.md) | 27 | 2 | 0 | 462 |
+
+See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv), [follow-up table for all 594 targets](experiments/results/six_point_followup.csv) and [remaining codes](experiments/results/six_point_after_chain.txt). With NumPy installed, run `python experiments/six_point_audit.py` to rebuild the tables and check the successive partitions.
 
 ## Probability model
 
