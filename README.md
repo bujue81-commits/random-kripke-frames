@@ -21,7 +21,7 @@ python experiments/final_five_audit.py
 
 ## Beyond the review copy
 
-The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 six-point central targets in the fair model. The subsequent drafts classify 204 more. The current totals are **291,030 zero limits, 524 one limits, 24 oscillating cases and 390 open cases**. These asymptotic arguments await independent review.
+The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 six-point central targets in the fair model. The subsequent drafts classify 228 more. The current totals are **291,052 zero limits, 526 one limits, 24 oscillating cases and 366 open cases**. These asymptotic arguments await independent review.
 
 | Working note | New zero | New one | New oscillating | Remaining |
 |---|---:|---:|---:|---:|
@@ -32,8 +32,9 @@ The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 si
 | [A family of 32 targets](paper/SIX_POINT_CHAIN_ZH.md) | 27 | 2 | 0 | 462 |
 | [Adding the edge from D to B](paper/SIX_POINT_FORK_ZH.md) | 17 | 11 | 0 | 434 |
 | [D misses both A and B](paper/SIX_POINT_JOINT_MISS_ZH.md) | 32 | 12 | 0 | 390 |
+| [D misses A, B and every auxiliary label](paper/SIX_POINT_TRIPLE_MISS_ZH.md) | 22 | 2 | 0 | 366 |
 
-See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv), [follow-up table for all 594 targets](experiments/results/six_point_followup.csv) and [remaining codes](experiments/results/six_point_after_joint_miss.txt). With NumPy installed, run `python experiments/six_point_audit.py` to rebuild the tables and check the successive partitions.
+See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv), [follow-up table for all 594 targets](experiments/results/six_point_followup.csv) and [remaining codes](experiments/results/six_point_after_triple_miss.txt). With NumPy installed, run `python experiments/six_point_audit.py` to rebuild the tables and check the successive partitions.
 
 ## Probability model
 
