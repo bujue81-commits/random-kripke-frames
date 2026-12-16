@@ -12,6 +12,7 @@ def forced_patterns():
     for name, missing in (
         ('parallel one', [(1, 1), (2, 1), (3, 3), (4, 3)]),
         ('chain one', [(1, 1), (2, 1), (3, 2), (4, 3)]),
+        ('thin one', [(1, 1), (2, 1), (2, 3), (4, 3)]),
     ):
         matrix = [[1]*5 for _ in range(5)]
         for i, j in missing:
