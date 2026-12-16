@@ -10,6 +10,8 @@ from manuscript_census_crosscheck import POSITIVE4, ZERO3
 def forced_patterns():
     patterns = {}
     for name, missing in (
+        ('small forced one', [(1, 1), (2, 1), (2, 3), (4, 2)]),
+        ('small forced one', [(1, 1), (2, 1), (2, 3), (3, 2), (4, 2)]),
         ('parallel one', [(1, 1), (2, 1), (3, 3), (4, 3)]),
         ('chain one', [(1, 1), (2, 1), (3, 2), (4, 3)]),
         ('thin one', [(1, 1), (2, 1), (2, 3), (4, 3)]),
