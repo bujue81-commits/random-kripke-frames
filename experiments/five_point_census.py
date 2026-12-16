@@ -13,6 +13,7 @@ def forced_patterns():
         ('parallel one', [(1, 1), (2, 1), (3, 3), (4, 3)]),
         ('chain one', [(1, 1), (2, 1), (3, 2), (4, 3)]),
         ('thin one', [(1, 1), (2, 1), (2, 3), (4, 3)]),
+        ('double zero', [(1, 1), (2, 1), (2, 3), (2, 4)]),
     ):
         matrix = [[1]*5 for _ in range(5)]
         for i, j in missing:
@@ -109,13 +110,15 @@ def census():
         if reserve and not forest:
             raise AssertionError(key)
         split = split_fibre(matrix)
-        if (old or excess) and (positive or forest or split or key in patterns):
+        predicts_one = positive or forest or split or patterns.get(key, '').endswith(' one')
+        double_zero = patterns.get(key) == 'double zero'
+        if (old or excess or double_zero) and predicts_one:
             raise AssertionError(key)
         if old or excess:
             counts['direct zero'] += 1
             continue
         size = vanishing_image(matrix)
-        if (positive or forest or split or key in patterns) and size:
+        if predicts_one and size:
             raise AssertionError(key)
         if size:
             counts['quotient zero'] += 1
