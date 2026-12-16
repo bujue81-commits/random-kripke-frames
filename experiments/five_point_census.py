@@ -90,6 +90,16 @@ def split_fibre(matrix):
     return False
 
 
+def blocked_witness(matrix):
+    for b, a in permutations(range(1, len(matrix)), 2):
+        if matrix[b][b] or matrix[a][b]:
+            continue
+        missing = [i for i, row in enumerate(matrix) if not row[b]]
+        if all(not matrix[i][a] and not matrix[a][i] for i in missing):
+            return True
+    return False
+
+
 def census():
     patterns = forced_patterns()
     counts = Counter()
@@ -112,13 +122,17 @@ def census():
         split = split_fibre(matrix)
         predicts_one = positive or forest or split or patterns.get(key, '').endswith(' one')
         double_zero = patterns.get(key) == 'double zero'
-        if (old or excess or double_zero) and predicts_one:
+        blocked = blocked_witness(matrix)
+        oscillates = key == '0011001100110111'
+        if oscillates and (old or excess or blocked or predicts_one or double_zero):
+            raise AssertionError(key)
+        if (old or excess or double_zero or blocked) and predicts_one:
             raise AssertionError(key)
         if old or excess:
             counts['direct zero'] += 1
             continue
         size = vanishing_image(matrix)
-        if predicts_one and size:
+        if (predicts_one or oscillates) and size:
             raise AssertionError(key)
         if size:
             counts['quotient zero'] += 1
@@ -132,6 +146,10 @@ def census():
             counts['forest one'] += 1
         elif key in patterns:
             counts[patterns[key]] += 1
+        elif blocked:
+            counts['blocked zero'] += 1
+        elif oscillates:
+            counts['oscillates'] += 1
         else:
             unresolved.append(key)
     if len(seen) != 3044 or counts['direct zero'] != 2820:
