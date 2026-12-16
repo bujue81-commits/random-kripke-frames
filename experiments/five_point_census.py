@@ -100,6 +100,19 @@ def blocked_witness(matrix):
     return False
 
 
+def local_permutation(matrix):
+    # Each selected column contributes one missing edge, and no
+    # outside row may miss just one selected destination.
+    for mask in range(1, 1 << (len(matrix)-1)):
+        core = {j+1 for j in range(len(matrix)-1) if mask >> j & 1}
+        if any(sum(1-matrix[i][j] for i in core) != 1 for j in core):
+            continue
+        if all((sum(1-edge for j, edge in enumerate(row) if j in core) == 1)
+               == (i in core) for i, row in enumerate(matrix)):
+            return True
+    return False
+
+
 def census():
     patterns = forced_patterns()
     counts = Counter()
@@ -123,10 +136,11 @@ def census():
         predicts_one = positive or forest or split or patterns.get(key, '').endswith(' one')
         double_zero = patterns.get(key) == 'double zero'
         blocked = blocked_witness(matrix)
+        perm_zero = local_permutation(matrix)
         oscillates = key == '0011001100110111'
-        if oscillates and (old or excess or blocked or predicts_one or double_zero):
+        if oscillates and (old or excess or blocked or perm_zero or predicts_one or double_zero):
             raise AssertionError(key)
-        if (old or excess or double_zero or blocked) and predicts_one:
+        if (old or excess or double_zero or blocked or perm_zero) and predicts_one:
             raise AssertionError(key)
         if old or excess:
             counts['direct zero'] += 1
@@ -148,6 +162,8 @@ def census():
             counts[patterns[key]] += 1
         elif blocked:
             counts['blocked zero'] += 1
+        elif perm_zero:
+            counts['local permutation zero'] += 1
         elif oscillates:
             counts['oscillates'] += 1
         else:
