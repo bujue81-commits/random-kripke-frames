@@ -64,3 +64,5 @@
 因此 \(\Pr(Y=0)=\exp(-\mathbb EY)+o(1)=e^{-H}+o(1)\)，最后一步对无界 H 也成立，因 \(x e^{-x/2}\) 在非负半轴有界。上下界相合，得证。
 
 运行 `python experiments/five_point_profile.py` 核对左侧常数与两个截断的泊松近似。计算不直接测量映射概率。
+
+推广见[复制顶点与改变边概率](FIVE_POINT_FAMILY_ZH.md)。
