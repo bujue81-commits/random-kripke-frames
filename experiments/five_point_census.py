@@ -14,6 +14,7 @@ def forced_patterns():
         ('small forced one', [(1, 1), (2, 1), (2, 3), (3, 2), (4, 2)]),
         ('two sided one', [(1, 1), (1, 2), (3, 1), (4, 3)]),
         ('marked row one', [(1, 1), (1, 2), (3, 1), (3, 2), (4, 2)]),
+        ('marked row one', [(1, 1), (1, 2), (2, 2), (3, 1), (3, 2), (4, 2)]),
         ('parallel one', [(1, 1), (2, 1), (3, 3), (4, 3)]),
         ('chain one', [(1, 1), (2, 1), (3, 2), (4, 3)]),
         ('thin one', [(1, 1), (2, 1), (2, 3), (4, 3)]),
@@ -123,6 +124,17 @@ def local_permutation(matrix, exceptions=False):
     return False
 
 
+def three_label_balance(matrix):
+    for a, b, c in permutations(range(1, len(matrix)), 3):
+        if matrix[a][a] or matrix[b][c]:
+            continue
+        if (matrix[a][b] and matrix[b][a]) or (matrix[a][c] and matrix[c][a]):
+            continue
+        if all(row[a] and row[c] for i, row in enumerate(matrix) if i not in (a, b, c)):
+            return True
+    return False
+
+
 def census():
     patterns = forced_patterns()
     counts = Counter()
@@ -148,10 +160,11 @@ def census():
         blocked = blocked_witness(matrix)
         perm_zero = local_permutation(matrix)
         extended = local_permutation(matrix, exceptions=True)
-        oscillates = key == '0011001100110111'
-        if oscillates and (old or excess or blocked or extended or predicts_one or double_zero):
+        balance = three_label_balance(matrix)
+        oscillates = key in ('0011001100110111', '0011011100111011')
+        if oscillates and (old or excess or blocked or extended or balance or predicts_one or double_zero):
             raise AssertionError(key)
-        if (old or excess or double_zero or blocked or extended) and predicts_one:
+        if (old or excess or double_zero or blocked or extended or balance) and predicts_one:
             raise AssertionError(key)
         if old or excess:
             counts['direct zero'] += 1
@@ -177,6 +190,8 @@ def census():
             counts['local permutation zero'] += 1
         elif extended:
             counts['exception zero'] += 1
+        elif balance:
+            counts['balance zero'] += 1
         elif oscillates:
             counts['oscillates'] += 1
         else:
@@ -185,6 +200,7 @@ def census():
         raise AssertionError(counts)
     print(counts, 'unresolved:', len(unresolved))
     print(*sorted(unresolved), sep='\n')
+    return counts, unresolved
 
 
 if __name__ == '__main__':
