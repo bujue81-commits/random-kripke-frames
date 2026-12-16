@@ -21,7 +21,7 @@ python experiments/final_five_audit.py
 
 ## Beyond the review copy
 
-The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 six-point central targets in the fair model. The subsequent drafts classify 228 more. The current totals are **291,052 zero limits, 526 one limits, 24 oscillating cases and 366 open cases**. These asymptotic arguments await independent review.
+The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 six-point central targets in the fair model. The subsequent drafts classify 260 more. The current totals are **291,076 zero limits, 528 one limits, 30 oscillating cases and 334 open cases**. These asymptotic arguments await independent review.
 
 | Working note | New zero | New one | New oscillating | Remaining |
 |---|---:|---:|---:|---:|
@@ -33,8 +33,11 @@ The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 si
 | [Adding the edge from D to B](paper/SIX_POINT_FORK_ZH.md) | 17 | 11 | 0 | 434 |
 | [D misses both A and B](paper/SIX_POINT_JOINT_MISS_ZH.md) | 32 | 12 | 0 | 390 |
 | [D misses A, B and every auxiliary label](paper/SIX_POINT_TRIPLE_MISS_ZH.md) | 22 | 2 | 0 | 366 |
+| [B and C miss each other](paper/SIX_POINT_MUTUAL_ZH.md) | 24 | 2 | 6 | 334 |
 
-See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv), [follow-up table for all 594 targets](experiments/results/six_point_followup.csv) and [remaining codes](experiments/results/six_point_after_triple_miss.txt). With NumPy installed, run `python experiments/six_point_audit.py` to rebuild the tables and check the successive partitions.
+For six of the oscillating targets, the [mutual-miss draft](paper/SIX_POINT_MUTUAL_ZH.md) derives a subsequential limit set of approximately **[0, 0.0859633]**. The [numerical checks](experiments/results/six_point_mutual_means.csv) evaluate witness expectations. The argument converting these means to probabilities is in Section 4.
+
+See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv), [follow-up table for all 594 targets](experiments/results/six_point_followup.csv) and [remaining codes](experiments/results/six_point_after_mutual.txt). With NumPy installed, run `python experiments/six_point_audit.py` to rebuild the tables and check the successive partitions.
 
 ## Probability model
 

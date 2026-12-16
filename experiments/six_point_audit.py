@@ -7,7 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE/'results'
-STAGES = ('splits', 'centres', 'two_columns', 'marked_third', 'chain', 'fork', 'joint_miss', 'triple_miss')
+STAGES = ('splits', 'centres', 'two_columns', 'marked_third', 'chain', 'fork', 'joint_miss', 'triple_miss', 'mutual')
 
 
 def read_codes(stem):
@@ -43,7 +43,7 @@ def audit():
         assert set(classified) == initial-pending
     totals = Counter(zero=290920, one=454, open=len(pending))
     totals.update(limit for limit,stage in classified.values())
-    assert totals == {'zero':291052, 'one':526, 'oscillates':24, 'open':366}
+    assert totals == {'zero':291076, 'one':528, 'oscillates':30, 'open':334}
     assert sum(totals.values()) == 291968
     with (DATA/'six_point_followup.csv').open('w', newline='') as f:
         w = csv.writer(f, lineterminator='\n')
