@@ -18,6 +18,12 @@ def forced_patterns():
         ('auxiliary one', [(1, 1), (3, 1), (2, 2), (4, 2), (1, 2)]),
         ('auxiliary one', [(3, 3), (2, 3), (1, 1), (4, 1), (1, 2)]),
         ('auxiliary one', [(3, 3), (2, 3), (1, 1), (4, 1), (2, 1)]),
+        ('final overlap one', [(1, 1), (1, 2), (3, 1), (3, 4)]),
+        ('final overlap one', [(1, 1), (2, 1), (2, 3), (3, 4)]),
+        ('final overlap one', [(1, 1), (2, 1), (3, 2), (3, 4)]),
+        ('final overlap one', [(1, 2), (1, 3), (2, 4), (4, 2)]),
+        ('final overlap one', [(1, 2), (2, 1), (3, 1), (4, 3)]),
+        ('reversal zero', [(1, 1), (1, 2), (2, 3), (3, 1), (4, 3)]),
         ('parallel one', [(1, 1), (2, 1), (3, 3), (4, 3)]),
         ('chain one', [(1, 1), (2, 1), (3, 2), (4, 3)]),
         ('thin one', [(1, 1), (2, 1), (2, 3), (4, 3)]),
@@ -175,14 +181,15 @@ def census(classified=None):
             raise AssertionError(key)
         split = split_fibre(matrix)
         predicts_one = positive or forest or split or patterns.get(key, '').endswith(' one')
-        double_zero = patterns.get(key) == 'double zero'
+        pattern_zero = patterns.get(key, '').endswith(' zero')
         blocked = blocked_witness(matrix)
         perm_zero = local_permutation(matrix)
         extended = local_permutation(matrix, exceptions=True)
         balance = three_label_balance(matrix)
         reciprocal = reciprocal_auxiliary(matrix)
-        oscillates = key in ('0011001100110111', '0011011100111011', '0011101100110111')
-        predicts_zero = old or excess or blocked or extended or balance or reciprocal or double_zero
+        oscillates = key in ('0011001100110111', '0011011100111011', '0011101100110111',
+                             '0111010101111101')
+        predicts_zero = old or excess or blocked or extended or balance or reciprocal or pattern_zero
         if oscillates and (predicts_zero or predicts_one):
             raise AssertionError(key)
         if predicts_zero and predicts_one:

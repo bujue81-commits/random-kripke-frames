@@ -102,5 +102,7 @@ if __name__ == '__main__':
     assert all(classified[key] == 'reciprocal auxiliary zero' for key in zero)
     assert all(classified[key] == 'auxiliary one' for key in one)
     assert classified[osc] == 'oscillates'
-    assert set(pending) == BEFORE-zero-one-{osc} and len(pending) == 7
+    remaining = BEFORE-zero-one-{osc}
+    assert len(remaining) == 7 and set(pending) <= remaining
+    assert remaining-set(pending) <= classified.keys()
     print('Passed 65536 matrices, six new codes, pool counts and mark compatibility.')
