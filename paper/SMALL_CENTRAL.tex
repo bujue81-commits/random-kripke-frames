@@ -13,7 +13,7 @@
 \begin{center}
 {\LARGE\bfseries A Complete Asymptotic Classification of\\[3pt] Small Central Kripke Frames and the\\[3pt] Onset of Probability Oscillations\par}
 \medskip
-{\small Integrated research draft, version 0.2 \quad December 2026}
+{\small Integrated research draft, version 0.3 \quad December 2026}
 \end{center}
 \begin{abstract}
 How small can a fixed target be if its probability of occurring as a surjective bounded-morphic image of a random frame fails to converge? In the fair labelled model with loops, we obtain five vertices for central targets. All 104 four-vertex classes have a zero or one limit. Among 3,044 five-vertex classes we obtain 2,966 zero limits, 74 one limits and four oscillations. Each oscillating probability has the entire unit interval as its set of subsequential limits. The four image events on a common source are asymptotically independent. We give a direct proof of oscillation for one target and combine structural criteria with an exhaustive finite census to obtain the classification.
@@ -134,7 +134,7 @@ Schamm [3] studied partition expectations and the sixteen labelled peripheral re
 {\raggedright\small
 \noindent\textbf{Reproduction.} In the experiments directory run the two checks:\\
 \file{python integrated_census.py} and \file{python final_five_audit.py}.\\
-The second checks \file{results/five_point_fair.csv}.\par}
+The standalone check \file{standalone_referee.py} also reconstructs all verdicts from the rules before comparing with \file{results/five_point_fair.csv}.\par}
 \par\medskip
 \noindent [1] J.-M. Le Bars. The 0-1 law fails for frame satisfiability of propositional modal logic. LICS 2002, 225--234.\par
 \noindent [2] V. Goranko. The modal logic of almost sure frame validities in the finite. Advances in Modal Logic 13 (2020), 249--268.
