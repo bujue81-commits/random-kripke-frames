@@ -47,3 +47,4 @@ import RandomKripke.DepthTwo
 import RandomKripke.AlmostSureFMP
 import RandomKripke.OneTestFMP
 import RandomKripke.MarkedKernel
+import RandomKripke.TestAssignments

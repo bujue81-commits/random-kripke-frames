@@ -68,6 +68,8 @@ The assignment fixes old points, so it is onto. Induction preserves all subformu
 
 These fragments yield witnesses of probability tending to one. Such witnesses cannot suffice for all formulas, since an oscillating failure probability can have liminf zero. The [two-target calculation](MARKED_KERNEL_IMAGES.md) treats a specific obstruction of that kind. A natural next question is whether every formula with two distinct local diamond operands has a counterframe with positive image limsup whenever it lies outside $A$. In this fragment the finite assignments must preserve **both** hit patterns at each point. The one-test construction gives no such simultaneous guarantee.
 
+The [follow-up on independent unions](INDEPENDENT_TESTS.md) gives an exact criterion for simultaneous assignments and a decision procedure under an independence guard, including oscillating cases. A [separate reduction](TWO_TEST_TABLES.md) leaves 29 support tables for the one-letter, two-test question without this guard. The follow-up uses hand proofs for probability estimates.
+
 ## Reproduction
 
 Run `python experiments/verify_as_fmp.py --replay` with Python 3.11+ and the pinned Lean toolchain. The [runner](../experiments/verify_as_fmp.py) rebuilds 35 local modules, checks 11 public statements and the dependencies of 418 theorem declarations, replays the kernel, then runs [finite audits](../experiments/as_fmp_audit.py). The proofs concerning the signed extensions, the FMP reduction and the two fragments use the independent fair-edge model. The marked-target probability estimates remain hand arguments.
