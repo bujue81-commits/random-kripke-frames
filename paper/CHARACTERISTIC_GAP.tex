@@ -1,0 +1,180 @@
+% Compile with Tectonic from the review root. Keep fork_figure.pdf beside this file.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=29mm,bottom=28mm,headheight=16pt,headsep=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,color,graphicx}
+\definecolor{ink}{rgb}{0.065,0.17,0.25}
+\definecolor{blue}{rgb}{0.02,0.33,0.42}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={A one-letter obstruction to characteristic axioms}]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\AS}{\mathrm{A}}
+\newcommand{\CR}{\mathrm{R}}
+\newcommand{\G}{G_n}
+\newcommand{\F}{F_{\!\infty}}
+\newcommand{\U}{[U]}
+\newcommand{\di}{\Diamond}
+\newcommand{\PC}{\mathcal C}
+\newcommand{\ttname}[1]{{\small\texttt{#1}}}
+\linespread{1.06}
+\newcommand{\hlabel}[1]{\par\medskip\noindent{\color{blue}\bfseries #1.}\enspace}
+\newcommand{\heading}[2]{\par\noindent{\color{blue}\small\bfseries #1}\par
+  \vspace{4pt}\noindent{\color{ink}\Large\bfseries #2}\par\medskip}
+\makeatletter
+\def\ps@note{\def\@oddhead{\vbox{\hbox to \textwidth{%
+  \color{blue}\small A one-letter obstruction to characteristic axioms\hfil
+  \normalfont\small\itshape Review draft}\vskip4pt\color{blue}\hrule height .45pt}}
+  \let\@evenhead\@oddhead\def\@oddfoot{\hfil{\small\thepage}\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{blue}\small RESEARCH NOTE\quad / \quad RANDOM FRAMES\quad / \quad DRAFT FOR REVIEW}\par
+\medskip
+\noindent{\color{ink}\LARGE\bfseries
+A one-letter obstruction to characteristic axioms\\[3pt]
+for almost sure frame validity\par}
+\medskip
+\noindent{\color{blue}\rule{\textwidth}{.7pt}}\par
+\smallskip
+\noindent\textbf{Abstract.}
+Goranko's Conjecture 4.5 asks whether the logic of the countable random frame, augmented by the almost surely valid characteristic formulas of finite centred frames, axiomatizes almost sure frame validity. We give a counterexample in both languages. A countable frame validates the full proposed basis but refutes a one-letter almost sure validity. It has only complete finite bounded-morphic images of size at most two. A separate argument with finite odd cycles rules out any finitary derivation. The countable-frame argument and the fair-model estimate are formalized in Lean.
+
+\bigskip
+\heading{1}{The proposed basis and the separating formula}
+Let $\G$ be the random frame on $n$ labelled vertices with independent fair bits for all ordered pairs, including loops. Validity quantifies over every valuation and point. Write $\AS$ for the formulas valid on $\G$ with probability tending to one and $\CR$ for the validities of the countable random frame $B$. Use either the basic modal language or its extension by the universal box. Write $\mathcal B$ for $\Box\Box$ or $\U$, respectively. They agree whenever every pair is joined by a two-step walk.
+
+A centre is a vertex joined to all vertices in both directions, itself included. For each finite centred frame $F$, take its characteristic formula $\chi_F$, translated using $\mathcal B$ in the basic language. Let $\Xi$ consist of those $\chi_F$ in $\AS$. The question is whether normal closure of $\CR\cup\Xi$ gives $\AS$ \cite[Conjecture 4.5]{G}.
+
+With a single letter $p$, define three predicates and a formula $\beta$ by
+\[
+\begin{aligned}
+ A&=p,\qquad C=\neg p\wedge\neg\di p,\qquad
+ D=\neg p\wedge\di p\wedge\neg\di C,\\
+ H&=\bigwedge_{X\in\{A,C,D\}}\neg(X\wedge\di X),\qquad
+ \beta=\neg\mathcal B H .
+\end{aligned}
+\]
+On a two-step universal frame, failure means some valuation makes the three disjoint truth sets internally edgeless. Vertices outside the three sets remain unconstrained by $H$, but the definitions force them to see both $A$ and $C$.
+
+\begin{thm}\label{gap}
+In each language $\beta\in\AS$. A single countable frame $\F$ validates $\CR\cup\Xi$ and refutes $\beta$. In particular $\beta$ is underivable from the proposed basis by modus ponens, uniform substitution and necessitation for the available boxes.
+\end{thm}
+
+\newpage
+\heading{2}{Why the obstruction disappears in random frames}
+We give an elementary estimate. In this section allow any fixed probability $0<p_e<1$ for each edge, put $q=1-p_e$ and $L=\log_{1/q} n$. The Lean proof uses integer counts for $q=1/2$.
+
+\begin{lem}\label{prob}
+With probability tending to one there are no disjoint sets $A,C,D$ with the following properties.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item Each of $A,C,D$ is internally edgeless and there is no edge from $C$ to $A$.
+\item Every vertex outside $A\cup C\cup D$ has a successor in each of $A$ and $C$.
+\end{enumerate}
+\end{lem}
+\begin{proof}
+Let $r=\lceil 2L\rceil$ and $s=\lfloor 4L/5\rfloor$. We exclude three events.
+
+\hlabel{A large edgeless set}
+An edgeless set of size at least $r$ contains one of size $r$. The probability is at most $n^r q^{r^2}=q^{r(r-L)}=o(1)$. Loops are included in this count. Outside this event the union of the three sets has size smaller than $3r$.
+
+\hlabel{A small set hit from almost every row}
+A set of at most $s$ vertices hit by every row except possibly $3r$ of them can be enlarged to size $s$ and the exceptional rows padded to size $3r$. For all sufficiently large $n$, a union bound over these two choices gives probability at most
+\[
+ n^{s+3r}(1-q^s)^{n-3r}
+ \le \exp\!\big((s+3r)\ln n-(n-3r)n^{-4/5}\big)=o(1).
+\]
+Overlaps of the chosen columns and exceptional rows cause no difficulty. Different rows use disjoint ordered pairs. Outside the first two events both $A$ and $C$ must have more than $s$ vertices.
+
+\hlabel{Three empty blocks}
+Choose $s$ vertices from each of $A$ and $C$. The two diagonal squares and the block from $C$ to $A$ are disjoint. The probability of such a pair of choices is at most
+\[
+ n^{2s}q^{3s^2}=q^{s(3s-2L)}=o(1).
+\]
+These cases exhaust the possibilities, including empty truth sets.
+\end{proof}
+
+The truth set of $C$ cannot see $A$ by definition. A point outside $A$ and $C$ must see $A$, and if it is also outside $D$ it must see $C$. Thus a global countervaluation gives the configuration of Lemma~\ref{prob}. For the basic formula, the probability some pair has no two-step walk is at most $n^2(1-p_e^2)^{n-2}$ by testing intermediate points outside the endpoints. This proves $\beta\in\AS$ in both languages.
+
+\newpage
+\heading{3}{One countable counterframe}
+Take a centre $c$, a triangle $u\to v\to w\to u$, and an incoming ray of vertices $t_i$ for $i\ge0$. Give $t_{i+1}$ an edge to $t_i$ and $t_0$ edges to both $u$ and $v$. These are all the peripheral edges. The centre, omitted below, has all incident edges in both directions, including its loop.
+\begin{center}
+\includegraphics[width=.94\linewidth]{fork_figure.pdf}
+\end{center}
+
+Let $p$ hold precisely at $w$ and the $t_i$ of even index. Then $C$ holds only at $u$, and $D$ holds at $v$ and the $t_i$ of odd index. In particular the centre sees $A$ and $C$ and belongs to none of the three sets. Direct inspection gives $H$ everywhere. Hence $\F$ refutes $\beta$ in both languages.
+
+\hlabel{Maps and diagrams}
+Write $G\twoheadrightarrow F$ if there is a surjection $f$ with
+$f[R_G(x)]=R_F(f(x))$ for all $x$. Validity passes to these bounded-morphic images, by pulling back valuations. In the universal step one uses surjectivity.
+
+For $F$ on $\{0,\ldots,m-1\}$ take separate letters $p_i$. Its diagram $\delta_F$ requires that exactly one label holds here, every label occurs somewhere, and for every $i,j$ each point labelled $i$ satisfies
+\[
+  \begin{cases}
+     \di p_j & \text{if }iR_F j,\\
+     \neg\di p_j & \text{otherwise.}
+  \end{cases}
+\]
+Here occurrence somewhere means $\neg\mathcal B\neg p_j$. Set $\chi_F=\neg\mathcal B\delta_F$ as in \cite[Definition 2.2]{G}. On a two-step universal source $G$, failure is equivalent to $G\twoheadrightarrow F$, since a witnessing valuation gives the fibres of the map and conversely. With primitive $\U$ the equivalence holds on every nonempty source.
+
+\begin{lem}\label{base}
+Every countable frame with a centre is an image of $B$. In particular $\F\models\CR$.
+\end{lem}
+\begin{proof}
+Enumerate the source as the natural numbers. Label vertex zero by the centre. Schedule every pair of a source $x$ and target label $j$ at a distinct time $t\ge x$, for instance $(x+j)^2+x$. At time $t$ at least the first $t+1$ vertices have permanent labels. For a required hit use the one-point extension property of $B$ to choose a fresh point beyond the assigned segment, with just one incoming edge from $x$, no edges back into the segment and no loop. Give it label $j$. Label skipped vertices by the centre. At unused times or for unnecessary hits assign the next vertex to the centre. No forbidden pair is introduced. Every required hit is supplied, and the requests from vertex zero give surjectivity.
+\end{proof}
+
+\newpage
+\heading{4}{Finite images of the counterframe}
+\begin{lem}\label{collapse}
+Every finite bounded-morphic image of $\F$ is a complete reflexive frame on at most two vertices.
+\end{lem}
+\begin{proof}
+Let $f$ map onto a finite frame and put $z=f(c)$ and $a_i=f(t_i)$. The point $z$ is a centre. For $i\ge0$ the successor set of $a_{i+1}$ is exactly $\{z,a_i\}$. Thus
+\[
+  a_{i+1}=a_{j+1}\quad\Longrightarrow\quad a_i=a_j,
+\]
+including when one predecessor equals $z$. For each $k$ there is a repetition $a_i=a_j$ with $k\le i<j$ by finiteness. Cancelling $i-k$ times shows that $a_k$ occurs again at some strictly larger index.
+
+Suppose the image has at least three vertices. No triangle point or $t_{i+1}$ maps to $z$, since its row has only two successors and the row at $z$ is universal. Nor does $t_0$, by repetition. The successor set of $a_0$ equals $\{z,f(u),f(v)\}$, but also has size at most two by repetition. Hence $f(u)=f(v)$. Comparing the two rows gives $f(w)=f(v)$ as well. Write $b$ for their common value. Its row is $\{z,b\}$.
+
+If $a_j=b$ with $j>0$ then $a_{j-1}=b$ by comparing rows. Choose $j>0$ with $a_j=a_0$. The row of $a_0$ is $\{z,b\}$, so $a_{j-1}=b$, whence $a_0=b$. Inductively if $a_i=b$, choose $j>i+1$ with $a_j=a_{i+1}$. Cancellation gives $a_{j-1}=a_i=b$, hence $a_{i+1}=b$. This contradicts surjectivity onto three or more vertices.
+
+In a two-point image the sole possible missing edge is the loop at the other point. Without that loop, successive triangle vertices must alternate between the two labels by successor-image equality. This is impossible on a triangle. A one-point image has its loop.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{gap}]
+Both complete frames in Lemma~\ref{collapse} occur as images of $\G$ with probability tending to one. For two points use a fixed balanced partition. The probability some row misses a part is at most $2n\,2^{-\lfloor n/2\rfloor}$. The one-point case follows by composition. Thus neither frame can have an almost surely valid characteristic formula. By the diagram equivalence $\F\models\Xi$. Lemma~\ref{base} and the countervaluation on page 3 finish the proof, since validity on $\F$ is closed under all normal rules.
+\end{proof}
+
+\hlabel{A stronger obstruction}
+Even adjoining every almost sure validity whose failures on two-step universal frames always descend to a finite image leaves $\beta$ underivable. Such a formula must hold on $\F$, since both of its possible finite images validate every almost sure validity.
+
+\newpage
+\heading{5}{An independent argument using only finite frames}
+The following argument gives a separate check on underivability. It uses the first-moment estimate on page 2 and avoids any need to transfer the proposed axioms to an infinite countermodel.
+
+\hlabel{Finite lists of diagrams}
+A finitary proof can use only finitely many members of $\Xi$ before substitution. Let $M\ge1$ bound their target sizes. Choose an odd prime $\ell>M$, and take a centred frame with peripheral vertices $0,\ldots,\ell-1$, whose only peripheral edges are $i\to i+1$ modulo $\ell$. Put $p$ at $0,2,\ldots,\ell-3$. Then $C$ names $\ell-2$, and $D$ names the remaining peripheral points outside $A\cup C$. The three sets are internally edgeless. This frame refutes $\beta$ but validates $\CR$ by Lemma~\ref{base}.
+
+Consider any image on at most $M$ points. If any peripheral point maps to the image of the centre, there are at most two labels by the row size. Otherwise the peripheral labels follow a deterministic successor function, since equal labels have equal successor-label sets. Their least period divides $\ell$ and is smaller than $\ell$, hence is one. In either case there are at most two labels. The odd cycle rules out the missing loop in a two-point image by the same alternation argument as before. Thus the frame validates the entire finite list. This excludes a proof even with arbitrary substitutions into the listed formulas.
+
+\hlabel{Where finite consequence stops}
+Every finite centred frame validating $\Xi$ validates $\AS$. Indeed, if such a frame $F$ refutes $a\in\AS$, then every source mapping onto $F$ refutes $a$. The diagram equivalence and the two-step estimate imply $\chi_F\in\Xi$, contrary to $F\not\models\chi_F$. This is the finite argument in \cite[Proposition 4.6]{G}. The finite cycle above depends on the finite list, while $\F$ validates the full list. The counterexample does not decide recursive axiomatizability or Kripke completeness of $\AS$.
+
+\hlabel{Verification scope}
+The Lean proof in \ttname{CharacteristicGap} checks both choices of language and admits all base validities. Its probability calculation for fair edges takes $2^{6t}\le n<2^{6(t+1)}$, sets the two cutoffs to $8t$ and $5t$, and bounds the exceptional probability in Lemma~\ref{prob} by $3\cdot 2^{-t}$ for $t\ge20$. For the complete images it uses an existing lower bound of one quarter along arbitrarily large sample sizes, which suffices. The extension to biased probabilities on page 2 and the separate finite-cycle proof on this page are hand arguments. The identification with the published question is for independent review.
+
+{\small
+\begin{thebibliography}{1}
+\bibitem{G} V. Goranko. \href{https://www.aiml.net/volumes/volume13/Goranko.pdf}{The modal logic of almost sure frame validities in the finite}. \emph{Advances in Modal Logic} 13 (2020), 249--268. See pp.~254, 259 and 263--264.
+\end{thebibliography}}
+\end{document}

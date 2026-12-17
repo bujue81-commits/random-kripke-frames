@@ -55,7 +55,7 @@ Use Python 3.11 or later with assertions enabled and Lean 4.36.0 on PATH. The in
 python experiments/verify_missing_edges.py
 ~~~
 
-The runner builds 27 modules in a temporary directory, checks the public theorem types and the dependency reports of 327 theorem declarations, and runs nine checks. Only Lean Std and the Python standard library are used. Append `--replay` to replay the cycle extension module with all its dependencies in a fresh Lean kernel environment. To run only the finite checks use
+The runner builds 27 modules in a temporary directory, checks the public theorem types and the dependency reports of 328 theorem declarations, and runs nine checks. Only Lean Std and the Python standard library are used. Append `--replay` to replay the cycle extension module with all its dependencies in a fresh Lean kernel environment. To run only the finite checks use
 
 ~~~sh
 python experiments/cycle_separator_audit.py

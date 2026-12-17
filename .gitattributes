@@ -1,2 +1,3 @@
 # Preserve byte offsets in the ASCII-encoded vector figure on Windows.
 /paper/cycle_figure.pdf binary
+/paper/fork_figure.pdf binary

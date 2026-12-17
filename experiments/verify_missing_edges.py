@@ -83,11 +83,11 @@ example (S T : Nat → Prop) (d : Nat) :
 """
 
 
-def check_lean(replay=False):
+def check_lean(replay=False, modules=MODULES, claims=CLAIMS):
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, LEAN_PATH=tmp)
         names = []
-        for module in MODULES:
+        for module in modules:
             path = Path(*module.split('.')).with_suffix('.lean')
             src = (ROOT / path).read_text(encoding='utf-8')
             if re.search(r'\b(sorry|admit|sorryAx|axiom)\b', src):
@@ -97,8 +97,8 @@ def check_lean(replay=False):
             obj.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run(['lean', '-o', str(obj), str(path)], cwd=ROOT,
                            env=env, check=True)
-        audit = ''.join(f'import {module}\n' for module in MODULES)
-        audit += CLAIMS
+        audit = ''.join(f'import {module}\n' for module in modules)
+        audit += claims
         audit += ''.join(f'#print axioms RandomKripke.{name}\n' for name in names)
         result = subprocess.run(['lean', '--stdin'], cwd=ROOT, env=env,
                                 input=audit, encoding='utf-8', stdout=subprocess.PIPE)
@@ -116,9 +116,9 @@ def check_lean(replay=False):
             if set(re.split(r',\s*', group.strip())) - {'Classical.choice', 'propext', 'Quot.sound'}:
                 raise RuntimeError(f"Unexpected proof dependency: {group}")
         if replay:
-            subprocess.run(['leanchecker', '--fresh', 'RandomKripke.CycleExtensions'],
+            subprocess.run(['leanchecker', '--fresh', modules[-1]],
                            cwd=ROOT, env=env, check=True)
-        print(f"Checked {len(names)} Lean declarations in {len(MODULES)} modules.", flush=True)
+        print(f"Checked {len(names)} Lean declarations in {len(modules)} modules.", flush=True)
 
 
 if __name__ == '__main__':

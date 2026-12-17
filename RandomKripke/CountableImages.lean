@@ -1,6 +1,6 @@
 import RandomKripke.FairTwoSteps
 
-/-! Every enumerated finite target with a two-way centre is a surjective
+/-! Every enumerated finite or countable target with a two-way centre is a surjective
 bounded-morphic image of any relation on Nat realizing the one-point
 extension property. This construction is independent of the probability
 estimates. -/
@@ -38,6 +38,30 @@ structure CentralTable {Y : Type} (R : Y → Y → Prop) where
   label : Nat → Y
   covers : ∀ y, ∃ i, i < size ∧ label i = y
 
+/-- Schedule each source-label request at a time when the source is ready. -/
+structure ImageSchedule {Y : Type} (R : Y → Y → Prop) where
+  centre : Y
+  send : ∀ y, R centre y
+  receive : ∀ y, R y centre
+  source : Nat → Nat
+  label : Nat → Y
+  ready : ∀ t, source t ≤ t
+  covers : ∀ x y, ∃ t, source t = x ∧ label t = y
+
+def CentralTable.schedule {Y : Type} {R : Y → Y → Prop} (D : CentralTable R) :
+    ImageSchedule R where
+  centre := D.centre
+  send := D.send
+  receive := D.receive
+  source t := t / D.size
+  label t := D.label (t % D.size)
+  ready t := Nat.div_le_self t D.size
+  covers x y := by
+    obtain ⟨i,hi,rfl⟩ := D.covers y
+    refine ⟨D.size*x+i,?_,?_⟩
+    · rw [Nat.mul_add_div D.positive, Nat.div_eq_of_lt hi, Nat.add_zero]
+    · rw [Nat.mul_add_mod,Nat.mod_eq_of_lt hi]
+
 section Construction
 
 variable {Y : Type} {B : Nat → Nat → Prop} {R : Y → Y → Prop}
@@ -50,21 +74,21 @@ structure ImageStage (B : Nat → Nat → Prop) (R : Y → Y → Prop) (t : Nat)
   val : Nat → Y
   safe : ∀ x y, x < bound → y < bound → B x y → R (val x) (val y)
 
-def advances (D : CentralTable R) {t : Nat} (a : ImageStage B R t)
+def advances (D : ImageSchedule R) {t : Nat} (a : ImageStage B R t)
     (b : ImageStage B R (t+1)) :=
   a.bound ≤ b.bound ∧ (∀ x, x < a.bound → b.val x = a.val x) ∧
-    (R (a.val (t/D.size)) (D.label (t%D.size)) →
-     ∃ y, y < b.bound ∧ B (t/D.size) y ∧ b.val y = D.label (t%D.size))
+    (R (a.val (D.source t)) (D.label t) →
+     ∃ y, y < b.bound ∧ B (D.source t) y ∧ b.val y = D.label t)
 
 /-- Take one fresh witness. All skipped vertices get the centre label, so
 their arbitrary incident arrows create no forbidden pair. -/
-theorem image_step (h : isolatedTargets B) (D : CentralTable R)
+theorem image_step (h : isolatedTargets B) (D : ImageSchedule R)
     {t : Nat} (a : ImageStage B R t) :
     ∃ b, advances D a b := by
   classical
-  let s := t / D.size
-  let wanted := D.label (t % D.size)
-  have hs : s < a.bound := Nat.lt_of_le_of_lt (Nat.div_le_self _ _) a.ready
+  let s := D.source t
+  let wanted := D.label t
+  have hs : s < a.bound := Nat.lt_of_le_of_lt (D.ready t) a.ready
   obtain ⟨z,hz,noLoop,hit,isolate⟩ := h a.bound s hs
   let chosen := if R (a.val s) wanted then wanted else D.centre
   have legal : R (a.val s) chosen := by
@@ -112,17 +136,17 @@ theorem image_step (h : isolatedTargets B) (D : CentralTable R)
   have hw : R (a.val s) wanted := hr
   simp [chosen, hw]
 
-noncomputable def imageStages (h : isolatedTargets B) (D : CentralTable R) :
+noncomputable def imageStages (h : isolatedTargets B) (D : ImageSchedule R) :
     (t : Nat) → ImageStage B R t
   | 0 => ⟨1, by decide, fun _ => D.centre, fun _ _ _ _ _ => D.send _⟩
   | t+1 => Classical.choose (image_step h D (imageStages h D t))
 
-theorem image_progress (h : isolatedTargets B) (D : CentralTable R) (t : Nat) :
+theorem image_progress (h : isolatedTargets B) (D : ImageSchedule R) (t : Nat) :
     advances D (imageStages h D t) (imageStages h D (t+1)) := by
   rw [imageStages]
   exact Classical.choose_spec (image_step h D (imageStages h D t))
 
-theorem image_stable (h : isolatedTargets B) (D : CentralTable R)
+theorem image_stable (h : isolatedTargets B) (D : ImageSchedule R)
     (s t x : Nat) (hst : s ≤ t) (hx : x < (imageStages h D s).bound) :
     x < (imageStages h D t).bound ∧ (imageStages h D t).val x = (imageStages h D s).val x := by
   obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le hst
@@ -133,35 +157,28 @@ theorem image_stable (h : isolatedTargets B) (D : CentralTable R)
     obtain ⟨le,unchanged,_⟩ := image_progress h D (s+j)
     exact ⟨Nat.lt_of_lt_of_le ih.1 le, (unchanged x ih.1).trans ih.2⟩
 
-noncomputable def imageLabel (h : isolatedTargets B) (D : CentralTable R) (x : Nat) :=
+noncomputable def imageLabel (h : isolatedTargets B) (D : ImageSchedule R) (x : Nat) :=
   (imageStages h D x).val x
 
-theorem image_agrees (h : isolatedTargets B) (D : CentralTable R)
+theorem image_agrees (h : isolatedTargets B) (D : ImageSchedule R)
     (t x : Nat) (hx : x < (imageStages h D t).bound) :
     imageLabel h D x = (imageStages h D t).val x := by
   rcases Nat.le_total x t with le | le
   · exact (image_stable h D x t x le (imageStages h D x).ready).2.symm
   · exact (image_stable h D t x x le hx).2
 
-theorem image_back (h : isolatedTargets B) (D : CentralTable R)
+theorem image_back (h : isolatedTargets B) (D : ImageSchedule R)
     (x : Nat) (v : Y) (he : R (imageLabel h D x) v) :
     ∃ y, B x y ∧ imageLabel h D y = v := by
-  obtain ⟨i,hi,rfl⟩ := D.covers v
-  let t := D.size * x + i
-  have source : t / D.size = x := by
-    unfold t
-    rw [Nat.mul_add_div D.positive, Nat.div_eq_of_lt hi, Nat.add_zero]
-  have target : t % D.size = i := by
-    unfold t
-    rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hi]
-  have hx := Nat.lt_of_le_of_lt (Nat.div_le_self t D.size) (imageStages h D t).ready
+  obtain ⟨t,source,target⟩ := D.covers x v
+  have hx := Nat.lt_of_le_of_lt (D.ready t) (imageStages h D t).ready
   rw [source] at hx
   have step := (image_progress h D t).2.2
   rw [source, target, ← image_agrees h D t x hx] at step
   obtain ⟨y,hy,edge,val⟩ := step he
   exact ⟨y,edge,(image_agrees h D (t+1) y hy).trans val⟩
 
-theorem image_forth (h : isolatedTargets B) (D : CentralTable R)
+theorem image_forth (h : isolatedTargets B) (D : ImageSchedule R)
     (x y : Nat) (he : B x y) : R (imageLabel h D x) (imageLabel h D y) := by
   let t := max x y
   have hx := Nat.lt_of_le_of_lt (Nat.le_max_left x y) (imageStages h D t).ready
@@ -169,8 +186,8 @@ theorem image_forth (h : isolatedTargets B) (D : CentralTable R)
   rw [image_agrees h D t x hx, image_agrees h D t y hy]
   exact (imageStages h D t).safe x y hx hy he
 
-/-- Every finite target with a centre, presented by an enumeration. -/
-theorem central_table_image (h : isolatedTargets B) (D : CentralTable R) :
+/-- A schedule can also enumerate the labels of an infinite target. -/
+theorem scheduled_image (h : isolatedTargets B) (D : ImageSchedule R) :
     mapsOnto B R (imageLabel h D) := by
   constructor
   · intro v
@@ -184,6 +201,9 @@ theorem central_table_image (h : isolatedTargets B) (D : CentralTable R) :
     · exact image_back h D x v
     · rintro ⟨y,he,rfl⟩
       exact image_forth h D x y he
+
+theorem central_table_image (h : isolatedTargets B) (D : CentralTable R) :
+    mapsOnto B R (imageLabel h D.schedule) := scheduled_image h D.schedule
 
 end Construction
 

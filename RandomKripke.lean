@@ -33,3 +33,7 @@ import RandomKripke.RepairCompletion
 import RandomKripke.FairSeparation
 import RandomKripke.TestHierarchy
 import RandomKripke.CycleExtensions
+import RandomKripke.ThreeBlocks
+import RandomKripke.ForkFormula
+import RandomKripke.ForkImages
+import RandomKripke.CharacteristicGap

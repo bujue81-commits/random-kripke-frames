@@ -48,5 +48,5 @@
 ## 如何复核
 
 * [英文对照说明](../paper/FAIR_SEPARATION.md)给出整数计数证明及各步对应的文件。可先看 `explicit_fair_separation`、`no_finite_normal_basis`、`universal_test_threshold` 和 `test_logic_union`。
-* 在仓库或审阅包根目录运行 `python experiments/verify_missing_edges.py --replay`。程序重建 27 个模块，核对 327 条定理的依赖，要求 Lean 内核从空环境重放有限扩展定理所在模块及其依赖，并运行九组有限核验。[新增核验](../experiments/cycle_extension_audit.py)比较了两种语言中长度 1 至 6 的所有子集，共 8,192 组有方向的比较。
-* [原稿](../output/pdf/MISSING_EDGES.pdf)还讨论任意固定边概率、补边后映满概率趋一、精确深度等更强结论。这些部分仍是手写证明。Lean 检查的是代码中写出的模型与命题，原猜想和形式化定义的对应仍值得独立审阅。本结果不回答猜想 4.5，也没有排除存在可递归枚举的公理体系。
+* 在仓库或审阅包根目录运行 `python experiments/verify_missing_edges.py --replay`。程序重建 27 个模块，核对 328 条定理的依赖，要求 Lean 内核从空环境重放有限扩展定理所在模块及其依赖，并运行九组有限核验。[新增核验](../experiments/cycle_extension_audit.py)比较了两种语言中长度 1 至 6 的所有子集，共 8,192 组有方向的比较。
+* [原稿](../output/pdf/MISSING_EDGES.pdf)还讨论任意固定边概率、补边后映满概率趋一、精确深度等更强结论。这些部分仍是手写证明。Lean 检查的是代码中写出的模型与命题，原猜想和形式化定义的对应仍值得独立审阅。关于猜想 4.5，见[单独的反例论证](CHARACTERISTIC_GAP_ZH.md)。两项结果都没有排除存在其他可递归枚举的公理体系。
