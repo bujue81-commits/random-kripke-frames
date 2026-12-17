@@ -2,6 +2,18 @@
 
 This branch studies surjective bounded-morphic images of random labelled Kripke frames. Its scope includes the fair-model classification of central targets through five vertices and selected Lean formalizations.
 
+## Relative non-finite axiomatizability
+
+The [missing-cycle draft](paper/NONFINITE_AXIOMATIZABILITY.md) proposes a proof of [Goranko's Conjecture 4.8](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=17) for both modal languages. Sections 1–4 use a cycle of absent edges. Restoring just one edge changes the image probability from a zero limit to a one limit. At a fixed valuation a short formula cannot detect every possible restoration. Section 5 separately derives exact depth bounds for a fixed number of variables.
+
+The [Lean module](RandomKripke/InvisibleEdge.lean) proves the edge argument, preservation under surjective bounded morphisms and conditional separation under normal inference rules. The probabilistic and characteristic-formula inputs remain hand proofs awaiting independent review. See the [Chinese overview and literature notes](docs/MARKED_CYCLES_REVIEW_ZH.md).
+
+```sh
+lean RandomKripke/InvisibleEdge.lean
+python experiments/missing_cycle_logic.py
+python experiments/rooted_cycle_audit.py
+```
+
 ## Review copy v0.3
 
 - [English paper with six proof appendices (PDF)](paper/SMALL_CENTRAL.pdf)
@@ -44,6 +56,8 @@ See the [minimal targets through order five](experiments/results/minimal_zero_th
 The [marked-cycle research draft](paper/MARKED_CYCLES_ZH.md) extends one six-point example to a family with k marked vertices and a missing cycle of length r. Its proposed classification gives a zero limit for r > 2k, a full interval of subsequential limits for r < 2k, and bounded oscillation at r = 2k. For rigid markers the critical peaks decrease strictly to zero.
 
 Run `python experiments/marked_cycles.py` to check the finite counts and reproduce the [peak table](experiments/results/marked_cycle_peaks.csv). The [first three profiles](paper/marked_cycle_peaks.png) are drawn by `python experiments/plot_marked_cycles.py` with Matplotlib. The asymptotic arguments await independent review.
+
+The [mapping count draft](paper/MARKED_CYCLE_COUNTS_ZH.md) derives a joint Poisson approximation for mapping orbits and a [parameter correction](experiments/results/marked_cycle_count_shift.csv). The [quotient draft](paper/MARKED_CYCLE_QUOTIENTS_ZH.md) argues that every proper image occurs with probability tending to one. Run `python experiments/marked_cycle_count_audit.py` and `python experiments/marked_cycle_quotients.py` for exact finite checks and the [quotient table](experiments/results/marked_cycle_quotients.csv).
 
 ## Probability model
 

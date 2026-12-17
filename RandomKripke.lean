@@ -6,3 +6,4 @@ import RandomKripke.GorankoEtaCounterexample
 import RandomKripke.ChainFrames
 import RandomKripke.ChainEdgeCounting
 import RandomKripke.FourPointCensus
+import RandomKripke.InvisibleEdge
