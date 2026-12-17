@@ -315,4 +315,4 @@ For each recurrent support try both polarities of the first membership as the le
 
 To export all frames, run `python experiments/two_test_decision.py --catalogue`. The JSON object is keyed by support code. The membership list uses masks 0 through 3. In each hexadecimal successor mask bit $j$ (least significant bit first) denotes an edge to point $j$, numbering from zero. With positive polarity assign $p$ to the points with odd membership masks. With negative polarity use their complement.
 
-The finite checks can detect indexing and construction errors. The table principle, particularly the uniform overlap bounds and the two-stage refinement, requires independent mathematical review. The case of more letters or arbitrarily many tests without further restrictions remains unresolved here.
+The finite checks can detect indexing and construction errors. The table principle, particularly the uniform overlap bounds and the two-stage refinement, requires independent mathematical review. The [many-letter follow-up](COLOUR_CAPACITY.md) gives a partial extension to multiple letters. The unrestricted question remains unresolved here.

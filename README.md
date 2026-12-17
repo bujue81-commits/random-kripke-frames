@@ -8,7 +8,10 @@ The [research note](paper/ALMOST_SURE_FMP.md) and [Chinese introduction](docs/AL
 
 The [independent-union draft](paper/INDEPENDENT_TESTS.md) gives a decision procedure and finite counterframes for any number of local tests when the formula requires their union to have no internal edges. Lean verifies the simultaneous copying criterion. The probabilistic proof is handwritten. The [one-letter, two-test reduction](paper/TWO_TEST_TABLES.md) and [completion draft](paper/TWO_TEST_COMPLETION.md) give a proposed decision procedure and a uniform 748-point counterframe bound in this fragment. The Lean proof assumes the probabilistic table principle. The hand estimates establishing that principle await independent review.
 
+The [many-letter draft](paper/COLOUR_CAPACITY.md) treats two test sets comparable by inclusion or distinguished by a hit from outside their union. It describes the new multiplicity constraints, gives a guarded decision procedure and lists [514 outstanding cases up to exchange](experiments/results/two_test_residual.txt). Here too Lean proves the reduction and the probability estimates are hand arguments.
+
 ```sh
+python experiments/verify_colour_capacity.py --replay
 python experiments/verify_as_fmp.py --replay
 python experiments/verify_test_assignments.py --replay
 python experiments/verify_two_test_tables.py --replay

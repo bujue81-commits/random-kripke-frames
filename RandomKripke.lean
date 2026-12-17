@@ -49,3 +49,4 @@ import RandomKripke.OneTestFMP
 import RandomKripke.MarkedKernel
 import RandomKripke.TestAssignments
 import RandomKripke.TwoTestTables
+import RandomKripke.ColourCapacity
