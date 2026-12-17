@@ -11,24 +11,22 @@ Read [the paper](../output/pdf/MISSING_EDGES.pdf) first. The self-contained [LaT
 
 ## Formal scope
 
-The [first module](../RandomKripke/InvisibleEdge.lean) proves transfer under repair, countervaluation pullback and soundness under normal rules. It counts local diamond occurrences after expansion of box. The proof with distinct tests is in the paper.
+Read the [guide to the fair-model proof](FAIR_SEPARATION.md) or [Chinese introduction](../docs/FAIR_SEPARATION_ZH.md) alongside the manuscript. [FairSeparation](../RandomKripke/FairSeparation.lean) proves `no_finite_normal_basis` and gives an explicit one-letter separation for each finite list. The fair-model conclusion now has no outstanding probability assumptions. The formal proof and the eight-page manuscript differ in their estimates.
 
-The [second module](../RandomKripke/CycleSeparator.lean) constructs the one-variable formula, checks its syntax and proves that it fails on exactly the matching cycle among the frames in this family. The theorem `cycle_logic_recovers` proves the recovery step for either choice of language. The cardinality conclusion uses the ordinary set-theoretic argument on page 5.
+| Input to the separation | Lean result |
+|---|---|
+| Countable base maps onto every cycle with centre | [CountableImages](../RandomKripke/CountableImages.lean) uses the extension property, verified for the explicit base in [ExplicitFrame](../RandomKripke/ExplicitFrame.lean). |
+| Global constraints in the basic language | [FairTwoSteps](../RandomKripke/FairTwoSteps.lean) proves two-step reachability with probability tending to one. |
+| Disjoint cyclic missed-set equations | [MissedCycleLimit](../RandomKripke/MissedCycleLimit.lean) excludes all positive lengths simultaneously with probability tending to one. |
+| Repairs preserve almost-sure validities | [RepairMoments](../RandomKripke/RepairMoments.lean) reduces this to a probability of at least one quarter on arbitrarily large samples. [FairSeparation](../RandomKripke/FairSeparation.lean) proves that estimate for every repair. Convergence to one in Lemma 4 remains a hand result. |
 
-The original reduction `fair_one_letter_gap` uses a finite sample space indexed by all integers below 2^(n*n), one bit per ordered pair. The new `bit_frame_gap` specializes it to an explicit countable frame. Of the original four inputs, two are now proved for this specialization.
+[InvisibleEdge](../RandomKripke/InvisibleEdge.lean) proves semantic transfer, pullback and soundness. [CycleSeparator](../RandomKripke/CycleSeparator.lean) constructs the one-variable formula. [MissedCycleLogics](../RandomKripke/MissedCycleLogics.lean) proves the order embedding and interval inclusion. [TestHierarchy](../RandomKripke/TestHierarchy.lean) counts distinct local operands and proves an exact threshold for the universal separator under normal derivability. The manuscript's sharp **total** modal counts and depth bounds use additional hand arguments.
 
-| Parameter | Input | Verification |
-|---|---|---|
-| hb | The base frame maps by a surjective bounded morphism onto every cycle with centre | [Construction](../RandomKripke/CountableImages.lean) from the extension property, [bit_frame_extensions](../RandomKripke/ExplicitFrame.lean) for the explicit base |
-| ht | The two-step relation is universal with probability tending to one | [fair_two_steps](../RandomKripke/FairTwoSteps.lean) by integer counting for p = 1/2 |
-| hc | Disjoint nonempty sets satisfying the cyclic missed-set equations have vanishing probability | Lemma 3 |
-| hp | Every single-edge repair is an image with probability tending to one | Lemma 4 |
-
-The statements hc and hp in Lemmas 3 and 4 remain hypotheses. Thus the formal proof of separation is conditional. The sharp bounds in Theorem 6 and the extension to other fixed edge probabilities are also hand proofs. The explicit frame realizes every finite directed extension, loops included. No measure on countably infinite relations is constructed in Lean. The abstract reduction `one_letter_gap` also works with other notions of typical events closed under supersets and binary intersections and excluding impossible events.
+The earlier conditional reductions, including `bit_frame_gap`, remain available. For the final proof use `explicit_fair_separation`. The explicit frame realizes all one-point extensions, loops included. No measure on countably infinite relations is constructed in Lean.
 
 ## Transfer in the other direction
 
-[Uniform transfer](UNIFORM_TRANSFER.md) asks how many tests a formula valid on the countable frame needs in order to fail on a given finite frame. This companion result is independent of hc and hp. The PDF remains the original eight-page missing-edge draft.
+[Uniform transfer](UNIFORM_TRANSFER.md) asks how many tests a formula valid on the countable frame needs in order to fail on a given finite frame. This companion result is independent of both cycle estimates. The PDF remains the original eight-page missing-edge draft.
 
 * [NoncentralLimit](../RandomKripke/NoncentralLimit.lean) proves the finite-image criterion for a countable frame with the extension property, the common-neighbour bound, and probability tending to zero for each noncentral target in the fair model.
 * [GrowingTargets](../RandomKripke/GrowingTargets.lean) excludes all noncentral targets in an explicit growing size range simultaneously.
@@ -49,7 +47,7 @@ Use Python 3.11 or later with assertions enabled and Lean 4.36.0 on PATH. The in
 python experiments/verify_missing_edges.py
 ~~~
 
-The runner builds thirteen modules in a temporary directory, checks the dependency reports of all 148 theorem declarations and runs seven checks. Only Lean Std and the Python standard library are used. To run only the finite checks use
+The runner builds 26 modules in a temporary directory, checks the public theorem types and the dependency reports of 303 theorem declarations, and runs eight checks. Only Lean Std and the Python standard library are used. Append `--replay` to replay the final hierarchy module with all its dependencies in a fresh Lean kernel environment. To run only the finite checks use
 
 ~~~sh
 python experiments/cycle_separator_audit.py
@@ -59,6 +57,7 @@ python experiments/fair_neighbours_audit.py
 python experiments/rectangle_transfer_audit.py
 python experiments/transfer_window_audit.py
 python experiments/transfer_gap_certificate.py
+python experiments/cycle_estimate_audit.py
 ~~~
 
 The first check constructs 468 formulas, compares 42,912 one-variable valuations on cycles and repairs, and exhausts all 65,536 four-point relations. The universal formulas at lengths 2 and 3 fail on 6,205 and 128 frames respectively. Of the 6,003 four-point frames with universal two-step relation, the corresponding counts are 569 and 64. Scripts four and five independently check exact path, common-neighbour and quotient counts, 10,922 extension patterns, rectangle covers, and common-predecessor moments. The sixth checks signed-demand intersections under three biases, repeated anchors and small clusters. The last script encloses the fourteen error terms of Section 8 by rational arithmetic. No finite enumeration establishes the asymptotic claims.

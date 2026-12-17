@@ -4,10 +4,12 @@
 
 [Goranko 2020，第 265 页，猜想 4.8](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=17) 问，在可数随机框架的逻辑上，能否只增加有限条公理，就得到有限随机框架中几乎必然有效的全部公式。原猜想对普通模态语言和带全称模态的语言都给出否定预测。
 
+**公平模型的两版结论已通过 Lean 验证。** [中文导读](FAIR_SEPARATION_ZH.md)解释为什么即使允许无限多条公理，只要每条使用的不同局部测试数有统一上限，仍然不够。[英文证明对照](../paper/FAIR_SEPARATION.md)列出 Lean 定理及手稿与形式化证明的差异。
+
 [独立英文稿](../output/pdf/MISSING_EDGES.pdf)第 1 至 4 页给出主论证。第 5 页给出单变量独立族，第 5 至 8 页另证公式复杂度的精确界。[审阅说明](../paper/MISSING_EDGES_REVIEW.md)列出逐项核验范围。[早期写法](../paper/NONFINITE_AXIOMATIZABILITY.md)使用整个特征公式。取一个中心和 m 个外围点，保留所有边，只沿外围循环删去 m 条边。
 
 1. 记 \(N(S)\) 为没有后继落在 S 中的点集。随机框架中出现 m 个非空互不相交的集合、满足 \(A_{i-1}=N(A_i)\) 的概率趋零。只给最后一个集合分配命题变量，向前驱方向反复应用 \(\neg\Diamond\) 即可命名其余集合。这样就得到一个几乎必然有效、却在这个目标上失败的单变量公式。
-2. 补回任意一条缺边，映满概率都趋一。因此补边后的框架满足所有几乎必然有效的公式。
+2. 原稿论证补回任意一条缺边后映满概率趋一。Lean 在公平模型中证明，对每种补法，存在任意大的样本规模使映满概率至少为四分之一。这就足以推出补边后的框架满足所有几乎必然有效的公式。
 3. 固定一个反例赋值。每个局部模态测试至多能单独指出一处缺边。只要 m 大于公式的局部模态算子数，就能补回一条边而保留反例。这与第 2 条矛盾。
 4. 对任意有限组候选公理，取同一个足够大的 m。这个框架满足全部候选公理和基础逻辑，仍然不满足第 1 条的单变量公式。每个候选公理已对所有赋值有效，所以任意复杂的统一代换也无济于事。
 
@@ -35,8 +37,8 @@
 ## 核验范围
 
 * [Lean 模块](../RandomKripke/InvisibleEdge.lean)只依赖 Std。exceptions 和 cycle_transfer 检查补边论证，按局部算子出现次数计。image_valid 检查满射有界态射对公式有效性的保持。sound 检查统一代换、分离规则和必然化规则。not_generated 对任意有限公理表给出条件式分离结论。
-* [单变量模块](../RandomKripke/CycleSeparator.lean)显式构造公式。cycle_separator_exact 验证长度判别，cycle_logic_recovers 验证闭包能恢复所选的长度集合。fair_one_letter_gap 用标号关系的精确计数定义概率趋一，去掉了原来关于分离公式存在的假设。后续的 [bit_frame_gap](../RandomKripke/ExplicitFrame.lean) 已构造满足扩展性的可数框架，证明它映满这些循环，并用 [fair_two_steps](../RandomKripke/FairTwoSteps.lean) 证明两步可达趋一。仍须形式化循环集合趋零、补边后映满趋一两条概率引理。精确复杂度界也仍是手写证明。
-* 在仓库根目录运行 `python experiments/verify_missing_edges.py` 可检查十三个模块的 148 条定理并运行七组核验。[单变量检查](../experiments/cycle_separator_audit.py)构造 468 个公式，测试 42,912 种赋值，并对所有四点关系分别通过枚举命题赋值和枚举集合分划交叉核对。
+* [单变量模块](../RandomKripke/CycleSeparator.lean)显式构造公式。cycle_separator_exact 验证长度判别，cycle_logic_recovers 验证闭包能恢复所选的长度集合。fair_one_letter_gap 用标号关系的精确计数定义概率趋一，去掉了原来关于分离公式存在的假设。后续的 [bit_frame_gap](../RandomKripke/ExplicitFrame.lean) 已构造满足扩展性的可数框架，证明它映满这些循环，并用 [fair_two_steps](../RandomKripke/FairTwoSteps.lean) 证明两步可达趋一。[最终证明](../RandomKripke/FairSeparation.lean)结合所有长度同时趋零和补边后沿子序列的概率下界，消除了主结论对两条概率引理的依赖假设。手稿的精确深度和全部模态子公式数界仍是手写证明。
+* 在仓库根目录运行 `python experiments/verify_missing_edges.py` 可检查26 个模块的 303 条定理并运行八组核验。[单变量检查](../experiments/cycle_separator_audit.py)构造 468 个公式，测试 42,912 种赋值，并对所有四点关系分别通过枚举命题赋值和枚举集合分划交叉核对。
 * [类型核验](../experiments/missing_cycle_logic.py)比较 3,768 个颜色分划，并检查 693 个命名构造。[指定点核验](../experiments/rooted_cycle_audit.py)穷举四点框架的全部 65,536 种关系，按 17 个不同的有理边概率核对 6 种固定选择的一阶矩因子，另检验 170,432 次局部类型相等。程序不验证渐近极限。
 
 * [反方向的统一传递](FAIR_FRAME_LIMITS_ZH.md)研究可数框架上有效、在有限样本上失败的公式。Lean 已验证缺边矩形覆盖判据和一组统一充分界。[临界区间的两种概率公式](../paper/TRANSFER_WINDOW.md)另有手写证明。两种语言的反例构造、删点引理和重叠事件概率下界已有 Lean 核验。
