@@ -6,11 +6,12 @@ This branch studies surjective bounded-morphic images of random labelled Kripke 
 
 The [research note](paper/ALMOST_SURE_FMP.md) and [Chinese introduction](docs/ALMOST_SURE_FMP_ZH.md) give a common criterion in both languages. Lean verifies the existence of finite counterframes validating the entire almost sure logic for basic formulas of depth at most two and for formulas using a single distinct local diamond operand with arbitrary universal modalities. The general question remains open here. A [separate hand proof](paper/MARKED_KERNEL_IMAGES.md) studies ten- and twelve-point images for the oscillating MODAL-KERNEL formula.
 
-The [independent-union draft](paper/INDEPENDENT_TESTS.md) gives a decision procedure and finite counterframes for any number of local tests when the formula requires their union to have no internal edges. Lean verifies the simultaneous copying criterion. The probabilistic proof is handwritten. A separate [one-letter, two-test reduction](paper/TWO_TEST_TABLES.md) leaves 29 support tables to investigate.
+The [independent-union draft](paper/INDEPENDENT_TESTS.md) gives a decision procedure and finite counterframes for any number of local tests when the formula requires their union to have no internal edges. Lean verifies the simultaneous copying criterion. The probabilistic proof is handwritten. The [one-letter, two-test reduction](paper/TWO_TEST_TABLES.md) and [completion draft](paper/TWO_TEST_COMPLETION.md) give a proposed decision procedure and a uniform 748-point counterframe bound in this fragment. The Lean proof assumes the probabilistic table principle. The hand estimates establishing that principle await independent review.
 
 ```sh
 python experiments/verify_as_fmp.py --replay
 python experiments/verify_test_assignments.py --replay
+python experiments/verify_two_test_tables.py --replay
 ```
 
 ## Characteristic formulas and Conjecture 4.5

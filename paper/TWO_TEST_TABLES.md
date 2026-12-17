@@ -2,6 +2,8 @@
 
 **Partial reduction.** In the fair directed model with loops, the remaining question in this fragment reduces to at most **29 explicit support tables**. The reduction includes hand proofs of probability estimates and a [finite enumeration](../experiments/test_assignments_audit.py). This is a sufficient list of cases to resolve. It does not imply that any of them gives a counterexample.
 
+The [completion draft](TWO_TEST_COMPLETION.md) treats all 29 cases below. Its probability estimates are hand arguments. The earlier count is retained as an intermediate checkpoint.
+
 ## 1. What the enumeration means
 
 Work with a single letter, arbitrary universal boxes $U$, and at most two distinct local diamond operands, expanding local boxes first. We are looking for a fixed finite frame validating all the almost sure logic and refuting a given formula whenever its failure probability has positive limsup. Use the [finite-image criterion](ALMOST_SURE_FMP.md).

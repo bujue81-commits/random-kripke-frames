@@ -68,7 +68,7 @@ The assignment fixes old points, so it is onto. Induction preserves all subformu
 
 These fragments yield witnesses of probability tending to one. Such witnesses cannot suffice for all formulas, since an oscillating failure probability can have liminf zero. The [two-target calculation](MARKED_KERNEL_IMAGES.md) treats a specific obstruction of that kind. A natural next question is whether every formula with two distinct local diamond operands has a counterframe with positive image limsup whenever it lies outside $A$. In this fragment the finite assignments must preserve **both** hit patterns at each point. The one-test construction gives no such simultaneous guarantee.
 
-The [follow-up on independent unions](INDEPENDENT_TESTS.md) gives an exact criterion for simultaneous assignments and a decision procedure under an independence guard, including oscillating cases. A [separate reduction](TWO_TEST_TABLES.md) leaves 29 support tables for the one-letter, two-test question without this guard. The follow-up uses hand proofs for probability estimates.
+The [follow-up on independent unions](INDEPENDENT_TESTS.md) gives an exact criterion for simultaneous assignments and a decision procedure under an independence guard, including oscillating cases. A [separate reduction](TWO_TEST_TABLES.md) isolates 29 support tables for the one-letter, two-test question without this guard. The [completion draft](TWO_TEST_COMPLETION.md) treats them and gives a 748-point bound. The follow-up uses hand proofs for probability estimates.
 
 ## Reproduction
 

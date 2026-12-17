@@ -288,7 +288,7 @@ EXAMPLES = {
 }
 
 
-def template(bits, barred, low, p, f):
+def template(bits, barred, low, p, f, *, as_frame=False):
     kinds = (0, 1) if barred else (0,)
     # 0 mark, 1 unmarked, one T per kind, then exterior rows
     bulk = range(2, 2+len(kinds))
@@ -306,6 +306,8 @@ def template(bits, barred, low, p, f):
         a = p >> i & 1
         hit = any(p >> j & 1 for j in row)
         membership.append(a + 2*(f >> (2*a+hit) & 1))
+    if as_frame:
+        return edges, membership
     return frozenset((membership[i], union(membership[j] for j in row))
                      for i, row in enumerate(edges))
 
