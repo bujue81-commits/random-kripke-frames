@@ -36,4 +36,7 @@ import RandomKripke.CycleExtensions
 import RandomKripke.ThreeBlocks
 import RandomKripke.ForkFormula
 import RandomKripke.ForkImages
+import RandomKripke.CharacteristicSemantics
+import RandomKripke.OddCycles
+import RandomKripke.FiniteProposal
 import RandomKripke.CharacteristicGap

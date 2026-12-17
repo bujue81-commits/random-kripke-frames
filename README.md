@@ -4,7 +4,9 @@ This branch studies surjective bounded-morphic images of random labelled Kripke 
 
 ## Characteristic formulas and Conjecture 4.5
 
-The [five-page research draft](output/pdf/CHARACTERISTIC_GAP.pdf) ([source](paper/CHARACTERISTIC_GAP.tex)) gives a proposed counterexample to [Goranko's Conjecture 4.5](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=15). In both languages one countable frame validates the base and every proposed characteristic formula, yet refutes a fixed one-letter almost sure validity. The [Lean proof](RandomKripke/CharacteristicGap.lean) covers independent fair directed edges with loops. The separate argument using finite odd cycles is a hand proof. See the [review guide](paper/CHARACTERISTIC_GAP_REVIEW.md) and [Chinese explanation](docs/CHARACTERISTIC_GAP_ZH.md). Independent review of the definitions and argument is welcome.
+The [six-page research draft](output/pdf/CHARACTERISTIC_GAP.pdf) ([source](paper/CHARACTERISTIC_GAP.tex)) gives a proposed counterexample to [Goranko's Conjecture 4.5](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=15). In both languages one countable frame validates the base and every proposed characteristic formula, yet refutes a fixed one-letter almost sure validity. The [countable proof](RandomKripke/CharacteristicGap.lean) and a separate [finite odd-cycle proof](RandomKripke/OddCycles.lean) are formalized in Lean for independent fair directed edges with loops.
+
+The [finite-frame theorem](RandomKripke/FiniteProposal.lean) shows that the proposed logic and the almost sure logic have the same finite validating frames. The proposed logic therefore lacks the finite model property. This conclusion applies to any extension of the proposal that still omits an almost sure formula. See the [review guide](paper/CHARACTERISTIC_GAP_REVIEW.md) and [Chinese explanation](docs/CHARACTERISTIC_GAP_ZH.md). Independent review of the definitions and argument is welcome.
 
 ```sh
 python experiments/verify_characteristic_gap.py --replay

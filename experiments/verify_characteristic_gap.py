@@ -23,6 +23,9 @@ def dependencies(entry):
 
 
 MODULES = dependencies("RandomKripke.CharacteristicGap")
+if "RandomKripke.ForkImages" in dependencies("RandomKripke.FiniteProposal"):
+    raise RuntimeError("The finite proof must not import the countable counterframe.")
+
 CLAIMS = """
 open RandomKripke
 example (u : Bool) {X : Type} {R : X → X → Prop}
@@ -44,6 +47,34 @@ example (u : Bool) (B : Nat → Nat → Prop) (ext : realizesExtensions B) :
 example (u : Bool) {n : Nat} (S : Fin n → Fin n → Prop) (hc : hasCentre S)
     (h : ∀ b, proposedExtras u b → valid S b) {a : Formula} (ha : fairFormula a) :
     valid S a := finite_central_consequence u hc h ha
+example (u : Bool) (B : Nat → Nat → Prop) (ext : realizesExtensions B) :
+    usesOnlyZero u (forkFormula u) ∧ fairFormula (forkFormula u) ∧
+    ¬ DerivesIn u (fun b => valid B b ∨ ∃ (m : Nat) (S : Fin m → Fin m → Prop),
+      hasCentre S ∧ fairFormula (characteristic true S) ∧ b = characteristic u S)
+        (forkFormula u) := translated_proposal_gap ext u
+example (u : Bool) (B : Nat → Nat → Prop) (ext : realizesExtensions B) :
+    ¬ Derives (fun b => valid B b ∨ (fairFormula b ∧ ∃ d, boundedFiniteFailure b d))
+      (forkFormula u) := bounded_finite_gap ext u
+example (u : Bool) (B : Nat → Nat → Prop) (ext : realizesExtensions B)
+    {n : Nat} (R : Fin n → Fin n → Prop) :
+    (∀ b, DerivesIn u (fun c => valid B c ∨ proposedExtras u c) b → valid R b) ↔
+    (∀ b, inFragment u b ∧ fairFormula b → valid R b) := proposal_finite_frames ext u R
+example (u : Bool) :
+    ¬ (∀ a, inFragment u a → ¬ proposalLogic bitFrame u a →
+      ∃ (m : Nat) (R : Fin m → Fin m → Prop),
+        (∀ b, proposalLogic bitFrame u b → valid R b) ∧ ¬ valid R a) :=
+  proposal_no_fmp bit_frame_extensions u
+example (u : Bool) :
+    ¬ finiteFrameProperty u (DerivesIn u (fun b => valid bitFrame b ∨
+      (fairFormula b ∧ ∃ d, boundedFiniteFailure b d))) :=
+  bounded_no_fmp bit_frame_extensions u
+example (u : Bool) :
+    (∀ n (R : Fin n → Fin n → Prop), validatesTheory R (proposalLogic bitFrame u) →
+      valid R (forkFormula u)) ∧
+    (∀ Γ : List Formula, (∀ a ∈ Γ, proposalLogic bitFrame u a) →
+      ∃ (m : Nat) (S : Fin m → Fin m → Prop), hasCentre S ∧
+        (∀ a, valid bitFrame a ∨ a ∈ Γ → valid S a) ∧ ¬ valid S (forkFormula u)) :=
+  proposal_noncompact bit_frame_extensions u
 """
 
 

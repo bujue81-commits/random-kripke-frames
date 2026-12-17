@@ -4,7 +4,86 @@ import RandomKripke.ForkFormula
 A collision on the infinite incoming ray propagates towards its fork. -/
 
 namespace RandomKripke
+open Formula
+
+inductive ForkPoint where
+  | hub | first | second | third | ray (i : Nat)
+  deriving DecidableEq
+
 open ForkPoint
+
+def forkEdge : ForkPoint → ForkPoint → Prop
+  | hub, _ => True
+  | first, y => y = hub ∨ y = second
+  | second, y => y = hub ∨ y = third
+  | third, y => y = hub ∨ y = first
+  | ray 0, y => y = hub ∨ y = first ∨ y = second
+  | ray (i+1), y => y = hub ∨ y = ray i
+
+theorem fork_centre (x : ForkPoint) : forkEdge x hub := by
+  cases x with
+  | ray i => cases i <;> exact Or.inl rfl
+  | hub => trivial
+  | _ => exact Or.inl rfl
+
+theorem fork_two_steps : twoSteps forkEdge :=
+  fun x _ => ⟨hub,fork_centre x,True.intro⟩
+
+def forkRed : ForkPoint → Prop
+  | third => True
+  | ray n => n%2 = 0
+  | _ => False
+
+def forkVal (_ : Nat) := forkRed
+
+theorem sees_red (x : ForkPoint) :
+    holds forkEdge forkVal (dia forkA) x ↔ ¬ forkRed x ∧ x ≠ first := by
+  change (∃ y, forkEdge x y ∧ forkRed y) ↔ _
+  cases x with
+  | hub => exact iff_of_true ⟨third,True.intro,True.intro⟩ (by simp [forkRed])
+  | first | second | third => simp [forkEdge,forkRed,or_and_right,exists_or]
+  | ray i =>
+    cases i <;> simp [forkEdge,forkRed,or_and_right,exists_or]
+    omega
+
+theorem fork_C_exact (x : ForkPoint) :
+    holds forkEdge forkVal forkC x ↔ x = first := by
+  change (¬forkRed x) ∧ ¬holds forkEdge forkVal (dia forkA) x ↔ _
+  rw [sees_red]
+  by_cases hx : x = first
+  · simp [hx,forkRed]
+  · simp [hx]
+
+theorem fork_D_exact (x : ForkPoint) :
+    holds forkEdge forkVal forkD x ↔ x = second ∨ ∃ i, x = ray i ∧ i%2 = 1 := by
+  change (¬forkRed x) ∧ holds forkEdge forkVal (dia forkA) x ∧
+    ¬ (∃ y, forkEdge x y ∧ holds forkEdge forkVal forkC y) ↔ _
+  simp only [sees_red,fork_C_exact,exists_eq_right]
+  cases x with
+  | ray i =>
+    cases i <;> simp [forkEdge,forkRed]
+  | _ => simp [forkEdge,forkRed]
+
+theorem fork_constraint_holds (x : ForkPoint) : holds forkEdge forkVal forkConstraint x := by
+  refine ⟨?_,?_,?_⟩
+  · rintro ⟨hx,ha⟩
+    exact ((sees_red x).mp ha).1 hx
+  · rintro ⟨hx,y,e,hy⟩
+    rw [(fork_C_exact x).mp hx,(fork_C_exact y).mp hy] at e
+    simp [forkEdge] at e
+  · rintro ⟨hx,y,e,hy⟩
+    rw [fork_D_exact] at hx hy
+    rcases hx with rfl | ⟨i,rfl,hi⟩
+    · rcases hy with rfl | ⟨j,rfl,_⟩ <;> simp [forkEdge] at e
+    · cases i with
+      | zero => contradiction
+      | succ i =>
+        rcases hy with rfl | ⟨j,rfl,hj⟩ <;> simp [forkEdge] at e
+        omega
+
+theorem fork_refutes (u : Bool) : ¬ valid forkEdge (forkFormula u) :=
+  fun h => h forkVal hub
+    ((everywhere_iff _ _ _ u (fun _ => fork_two_steps) _).mpr fork_constraint_holds)
 
 def requestTime (p : Nat × Nat) := (p.1 + p.2)^2 + p.1
 
@@ -82,20 +161,8 @@ theorem fork_base_image {B : Nat → Nat → Prop} (ext : realizesExtensions B) 
 
 theorem finite_collision {n : Nat} (f : Nat → Fin n) (k : Nat) :
     ∃ i j, k ≤ i ∧ i < j ∧ f i = f j := by
-  apply Classical.byContradiction
-  intro h
-  let g := fun i : Fin (n+1) => f (k+i.val)
-  have hd := mapped_nodup _ (List.nodup_finRange (n+1)) g (by
-    intro i j e
-    unfold g at e
-    apply Fin.ext
-    rcases Nat.lt_trichotomy i.val j.val with hl | he | hg
-    · exact False.elim (h ⟨_,_,by omega,by omega,e⟩)
-    · exact he
-    · exact False.elim (h ⟨_,_,by omega,by omega,e.symm⟩))
-  have le := hd.length_le_of_subset (l₂ := List.finRange n) (fun {x} _ => List.mem_finRange x)
-  simp at le
-  omega
+  obtain ⟨i,j,lt,_,eq⟩ := initial_collision (n := n) (fun i => f (k+i))
+  exact ⟨k+i,k+j,by omega,by omega,eq⟩
 
 section Images
 
@@ -256,23 +323,7 @@ frame. Its frequent occurrence was proved by the length-one repair. -/
 theorem fork_image_fair (hf : mapsOnto forkEdge S f) {a : Formula} (ha : fairFormula a) :
     valid S a := by
   obtain ⟨v,hv⟩ := short_fork_image hf
-  let g : Option (Fin 1) → Fin n := fun i => match i with
-    | none => f hub
-    | some _ => v
-  have filled (x y) : fill (cycle 1) (some 0) x y := by
-    cases y with
-    | none => left; cases x <;> simp [cycle]
-    | some i => exact Or.inr (congrArg some (Subsingleton.elim i 0))
-  have onto (y) : ∃ x, g x = y := by
-    rcases hv y with h | h
-    · exact ⟨none,h.symm⟩
-    · exact ⟨some 0,h.symm⟩
-  have map : mapsOnto (fill (cycle 1) (some 0)) S g := by
-    refine ⟨onto,fun x y => ⟨?_,fun _ => complete_fork_image hf _ _⟩⟩
-    intro _
-    obtain ⟨z,hz⟩ := onto y
-    exact ⟨z,filled x z,hz⟩
-  exact image_valid map (frequent_repair_valid (repairs_frequent 1 (by decide) 0) ha)
+  exact complete_pair_fair (complete_fork_image hf) _ v hv ha
 
 end Images
 

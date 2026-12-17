@@ -20,18 +20,36 @@ def evaluate(rows, red):
     return bad, diamond(diamond(bad)), (red, c, d)
 
 
+def stable_box(rows, cones, mask):
+    # Evaluate the basic formula on every valuation, independently of
+    # the structural test for closed two-step components below.
+    for red in range(mask+1):
+        q = sum(1 << x for x, cone in enumerate(cones) if not cone & ~red)
+        if q & ~red or accumulate(rows, q) & ~q or accumulate(rows, mask ^ q) & q:
+            return False
+    return True
+
+
 def check_all(n):
     mask = (1 << n)-1
-    failures = local_failures = two_step = 0
+    failures = local_failures = two_step = multipart = 0
     for word in range(1 << (n*n)):
         rows = [(word >> (n*x)) & mask for x in range(n)]
-        universal = all(accumulate(rows, row) == mask for row in rows)
+        cones = [accumulate(rows, row) for row in rows]
+        universal = all(cone == mask for cone in cones)
         two_step += universal
+        closed = all(cone >> x & 1 and not accumulate(rows, cone) & ~cone
+                     and all(cones[y] == cone for y in range(n) if cone >> y & 1)
+                     for x, cone in enumerate(cones))
+        assert stable_box(rows, cones, mask) == closed
+        multipart += closed and not universal
         fails = local = False
         for red in range(1 << n):
             bad, reached, sets = evaluate(rows, red)
             if universal:
                 assert bool(bad) == (reached == mask)
+            if closed and not universal:
+                assert reached == sum(1 << x for x, cone in enumerate(cones) if bad & cone)
             local |= reached != mask
             if bad:
                 continue
@@ -50,7 +68,8 @@ def check_all(n):
         failures += fails
         local_failures += local
     print(f"n={n}: {failures} universal and {local_failures} basic failures, "
-          f"checked agreement on {two_step} two-step frames")
+          f"checked agreement on {two_step} two-step frames and "
+          f"local evaluation on {multipart} disconnected stable frames")
 
 
 def accumulate(rows, selected):
@@ -86,9 +105,9 @@ def quotient(rows, labels):
 
 def check_cycles():
     for r in range(3, 100, 2):
-        red = sum(1 << i for i in range(0, r-1, 2))
-        bad, reached, (_, c, _) = evaluate(cycle_rows(r), red)
-        assert (bad, reached, c) == (0, 0, 1 << (r-2))
+        red = sum(1 << i for i in range(2, r, 2))
+        bad, reached, (a, c, d) = evaluate(cycle_rows(r), red)
+        assert (bad, reached, a, c, d) == (0, 0, red, 1, (1 << r)-2-red)
     total = 0
     for r in range(2, 10):
         rows = cycle_rows(r)
@@ -104,10 +123,11 @@ def check_cycles():
             expected.add((2, False))
         expected.update((d+1, False) for d in range(2, r+1) if r % d == 0)
         assert images == expected, (r, images, expected)
-    for bound in range(1, 101):
-        r = factorial(2*bound)+1
-        assert r % 2 and all(gcd(d, r) == 1 for d in range(2, bound+1))
-    print(f"Checked {total} partitions, 49 odd-cycle valuations and 100 length choices")
+    for bound in range(101):
+        r = 2*factorial(bound)+1
+        assert r > bound and r >= 3 and r % 2
+        assert all((r-1) % d == 0 and gcd(d, r) == 1 for d in range(1, bound+1))
+    print(f"Checked {total} partitions, 49 odd-cycle valuations and 101 length choices")
 
 
 def check_ray_prefix():
