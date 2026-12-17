@@ -1,4 +1,4 @@
-"""Build just the two Std-only modules, audit dependencies, then run finite checks."""
+"""Build the Std-only modules, audit dependencies, then run finite checks."""
 from pathlib import Path
 import os
 import re
@@ -7,7 +7,17 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ['RandomKripke.InvisibleEdge', 'RandomKripke.CycleSeparator']
+MODULES = [
+    'RandomKripke.InvisibleEdge',
+    'RandomKripke.CycleSeparator',
+    'RandomKripke.FairTwoSteps',
+    'RandomKripke.CountableImages',
+    'RandomKripke.NoncentralLimit',
+    'RandomKripke.GrowingTargets',
+    'RandomKripke.ExplicitFrame',
+    'RandomKripke.CentreTransfer',
+    'RandomKripke.RectangleCover',
+]
 
 
 def check_lean():
@@ -32,8 +42,11 @@ def check_lean():
         result.check_returncode()
         if 'sorryAx' in result.stdout or not names:
             raise RuntimeError("Invalid Lean dependency report")
+        reported = re.findall(r"(?m)^'RandomKripke\.([^']+)' (?:depends on axioms:|does not depend on any axioms)", result.stdout)
+        if sorted(reported) != sorted(names):
+            raise RuntimeError("Incomplete Lean dependency report")
         for group in re.findall(r'depends on axioms: \[([^]]*)\]', result.stdout):
-            if set(group.split(', ')) - {'Classical.choice', 'propext', 'Quot.sound'}:
+            if set(re.split(r',\s*', group.strip())) - {'Classical.choice', 'propext', 'Quot.sound'}:
                 raise RuntimeError(f"Unexpected proof dependency: {group}")
         print(f"Checked {len(names)} Lean declarations in {len(MODULES)} modules.", flush=True)
 
@@ -42,6 +55,7 @@ if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError("Assertions must be enabled.")
     check_lean()
-    for script in ('cycle_separator_audit', 'missing_cycle_logic', 'rooted_cycle_audit'):
+    for script in ('cycle_separator_audit', 'missing_cycle_logic', 'rooted_cycle_audit',
+                   'fair_neighbours_audit', 'rectangle_transfer_audit'):
         subprocess.run([sys.executable, str(ROOT / 'experiments' / (script+'.py'))],
                        cwd=ROOT, check=True)

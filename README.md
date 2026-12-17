@@ -2,11 +2,15 @@
 
 This branch studies surjective bounded-morphic images of random labelled Kripke frames. Its scope includes the fair-model classification of central targets through five vertices and selected Lean formalizations.
 
+## Uniform transfer from the countable frame
+
+[How many modal tests expose a finite random frame?](paper/UNIFORM_TRANSFER.md) studies formulas valid on the countable random frame that fail on a finite sample. In the language with a universal modality, [Lean proves](RandomKripke/RectangleCover.lean) that the minimum number of distinct local tests equals the minimum number of empty rectangles whose supports cover the vertices. The note gives a hand proof of concentration on at most two adjacent integers in both languages for fixed edge probability. See the [Chinese summary](docs/FAIR_FRAME_LIMITS_ZH.md) for the distinction between the formalized bounds and the proposed sharp threshold.
+
 ## Relative non-finite axiomatizability
 
 The [eight-page research note](output/pdf/MISSING_EDGES.pdf) ([LaTeX source](paper/MISSING_EDGES.tex)) proposes a proof of [Goranko's Conjecture 4.8](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=17) in both languages. Pages 1–4 construct a one-variable formula missed by any given finite extension inside the almost sure logic. Page 5 derives an independent family and states simultaneous sharp bounds on modal depth and the number of distinct modal subformulas. Pages 6–8 prove the lower bounds.
 
-The [edge argument](RandomKripke/InvisibleEdge.lean) and [one-variable construction](RandomKripke/CycleSeparator.lean) are formalized in Lean. The fair-model reduction still assumes the countable-frame image property and three probability limits. These inputs and the sharp bounds are hand proofs awaiting independent review. See the [review instructions](paper/MISSING_EDGES_REVIEW.md), [Chinese overview](docs/MARKED_CYCLES_REVIEW_ZH.md) and [earlier characteristic-formula proof](paper/NONFINITE_AXIOMATIZABILITY.md).
+The [edge argument](RandomKripke/InvisibleEdge.lean) and [one-variable construction](RandomKripke/CycleSeparator.lean) are formalized in Lean. Lean now constructs an [explicit countable base](RandomKripke/ExplicitFrame.lean) and proves [two-step reachability](RandomKripke/FairTwoSteps.lean) in the fair model. The two cycle probability estimates in Lemmas 3 and 4 remain hypotheses. Those estimates and the sharp complexity bounds await independent review. See the [review instructions](paper/MISSING_EDGES_REVIEW.md), [Chinese overview](docs/MARKED_CYCLES_REVIEW_ZH.md) and [earlier characteristic-formula proof](paper/NONFINITE_AXIOMATIZABILITY.md).
 
 ```sh
 python experiments/verify_missing_edges.py

@@ -15,16 +15,24 @@ The [first module](../RandomKripke/InvisibleEdge.lean) proves transfer under rep
 
 The [second module](../RandomKripke/CycleSeparator.lean) constructs the one-variable formula, checks its syntax and proves that it fails on exactly the matching cycle among the frames in this family. The theorem `cycle_logic_recovers` proves the recovery step for either choice of language. The cardinality conclusion uses the ordinary set-theoretic argument on page 5.
 
-The theorem `fair_one_letter_gap` uses a finite sample space indexed by all integers below 2^(n*n), one bit per ordered pair. It assumes four mathematical inputs.
+The original reduction `fair_one_letter_gap` uses a finite sample space indexed by all integers below 2^(n*n), one bit per ordered pair. The new `bit_frame_gap` specializes it to an explicit countable frame. Of the original four inputs, two are now proved for this specialization.
 
-| Parameter | Input | Paper |
+| Parameter | Input | Verification |
 |---|---|---|
-| hb | The base frame maps by a surjective bounded morphism onto every cycle with centre | p. 2 |
-| ht | The two-step relation is universal with probability tending to one | p. 4 |
+| hb | The base frame maps by a surjective bounded morphism onto every cycle with centre | [Construction](../RandomKripke/CountableImages.lean) from the extension property, [bit_frame_extensions](../RandomKripke/ExplicitFrame.lean) for the explicit base |
+| ht | The two-step relation is universal with probability tending to one | [fair_two_steps](../RandomKripke/FairTwoSteps.lean) by integer counting for p = 1/2 |
 | hc | Disjoint nonempty sets satisfying the cyclic missed-set equations have vanishing probability | Lemma 3 |
 | hp | Every single-edge repair is an image with probability tending to one | Lemma 4 |
 
-These four inputs and the quantitative Theorem 6 are hand proofs. In particular the theorem is a conditional reduction even though it uses no proof placeholders. The abstract reduction `one_letter_gap` also works with other notions of typical events closed under supersets and binary intersections and excluding impossible events.
+The statements hc and hp in Lemmas 3 and 4 remain hypotheses. Thus the formal proof of separation is conditional. The sharp bounds in Theorem 6 and the extension to other fixed edge probabilities are also hand proofs. The explicit frame realizes every finite directed extension, loops included. No measure on countably infinite relations is constructed in Lean. The abstract reduction `one_letter_gap` also works with other notions of typical events closed under supersets and binary intersections and excluding impossible events.
+
+## Transfer in the other direction
+
+[Uniform transfer](UNIFORM_TRANSFER.md) asks how many tests a formula valid on the countable frame needs in order to fail on a given finite frame. This companion result is independent of hc and hp. The PDF remains the original eight-page missing-edge draft.
+
+* [NoncentralLimit](../RandomKripke/NoncentralLimit.lean) proves the finite-image criterion for a countable frame with the extension property, the common-neighbour bound, and probability tending to zero for each noncentral target in the fair model.
+* [GrowingTargets](../RandomKripke/GrowingTargets.lean) excludes all noncentral targets in an explicit growing size range simultaneously.
+* [CentreTransfer](../RandomKripke/CentreTransfer.lean) proves simultaneous transfer up to a growing number of local diamond occurrences. [RectangleCover](../RandomKripke/RectangleCover.lean) characterizes the minimum number of distinct local tests in the universal language on every nonempty finite frame. Sections 3–5 of the companion note give the separate hand proof of two-point concentration.
 
 ## Reproduction
 
@@ -34,15 +42,17 @@ Use Python 3.11 or later with assertions enabled and Lean 4.36.0 on PATH. The in
 python experiments/verify_missing_edges.py
 ~~~
 
-The runner builds both modules in a temporary directory, prints the dependencies of all 37 theorem declarations and runs the three finite checks. Only Lean Std and the Python standard library are used. To run only the finite checks use
+The runner builds nine modules in a temporary directory, checks the dependency reports of all 119 theorem declarations and runs five finite checks. Only Lean Std and the Python standard library are used. To run only the finite checks use
 
 ~~~sh
 python experiments/cycle_separator_audit.py
 python experiments/missing_cycle_logic.py
 python experiments/rooted_cycle_audit.py
+python experiments/fair_neighbours_audit.py
+python experiments/rectangle_transfer_audit.py
 ~~~
 
-The first check constructs 468 formulas, compares 42,912 one-variable valuations on cycles and repairs, and exhausts all 65,536 four-point relations. The universal formulas at lengths 2 and 3 fail on 6,205 and 128 frames respectively. Of the 6,003 four-point frames with universal two-step relation, the corresponding counts are 569 and 64. These are finite consistency checks. They cannot establish asymptotic bounds.
+The first check constructs 468 formulas, compares 42,912 one-variable valuations on cycles and repairs, and exhausts all 65,536 four-point relations. The universal formulas at lengths 2 and 3 fail on 6,205 and 128 frames respectively. Of the 6,003 four-point frames with universal two-step relation, the corresponding counts are 569 and 64. The last two scripts independently check exact path, common-neighbour and quotient counts, 10,922 extension patterns, rectangle covers, and common-predecessor moments. These are finite consistency checks. They cannot establish asymptotic bounds.
 
 To rebuild the PDF with Tectonic from the review root run
 
