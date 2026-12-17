@@ -15,3 +15,7 @@ import RandomKripke.GrowingTargets
 import RandomKripke.ExplicitFrame
 import RandomKripke.CentreTransfer
 import RandomKripke.RectangleCover
+import RandomKripke.StarDeletion
+import RandomKripke.SignedTests
+import RandomKripke.RootedTests
+import RandomKripke.AnchorProbability

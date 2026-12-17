@@ -4,7 +4,7 @@ This branch studies surjective bounded-morphic images of random labelled Kripke 
 
 ## Uniform transfer from the countable frame
 
-[How many modal tests expose a finite random frame?](paper/UNIFORM_TRANSFER.md) studies formulas valid on the countable random frame that fail on a finite sample. In the language with a universal modality, [Lean proves](RandomKripke/RectangleCover.lean) that the minimum number of distinct local tests equals the minimum number of empty rectangles whose supports cover the vertices. The note gives a hand proof of concentration on at most two adjacent integers in both languages for fixed edge probability. See the [Chinese summary](docs/FAIR_FRAME_LIMITS_ZH.md) for the distinction between the formalized bounds and the proposed sharp threshold.
+[How many modal tests expose a finite random frame?](paper/UNIFORM_TRANSFER.md) studies formulas valid on the countable random frame that fail on a finite sample. In the language with a universal modality, [Lean proves](RandomKripke/RectangleCover.lean) that the minimum number of distinct local tests equals the minimum number of empty rectangles whose supports cover the vertices. The note gives a hand proof of concentration on at most two adjacent integers in both languages for fixed edge probability. The [transition laws](paper/TRANSFER_WINDOW.md) give a proposed distribution inside the rounding window. Along selected sample sizes the basic language needs exactly one additional distinct test with high probability. The [arithmetic certificate](experiments/transfer_gap_certificate.py) checks an explicit finite example. See the [Chinese summary](docs/FAIR_FRAME_LIMITS_ZH.md) for the distinction between formalized steps and hand proofs.
 
 ## Relative non-finite axiomatizability
 

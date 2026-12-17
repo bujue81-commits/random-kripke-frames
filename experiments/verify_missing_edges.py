@@ -17,6 +17,10 @@ MODULES = [
     'RandomKripke.ExplicitFrame',
     'RandomKripke.CentreTransfer',
     'RandomKripke.RectangleCover',
+    'RandomKripke.StarDeletion',
+    'RandomKripke.SignedTests',
+    'RandomKripke.RootedTests',
+    'RandomKripke.AnchorProbability',
 ]
 
 
@@ -56,6 +60,7 @@ if __name__ == '__main__':
         raise RuntimeError("Assertions must be enabled.")
     check_lean()
     for script in ('cycle_separator_audit', 'missing_cycle_logic', 'rooted_cycle_audit',
-                   'fair_neighbours_audit', 'rectangle_transfer_audit'):
+                   'fair_neighbours_audit', 'rectangle_transfer_audit',
+                   'transfer_window_audit', 'transfer_gap_certificate'):
         subprocess.run([sys.executable, str(ROOT / 'experiments' / (script+'.py'))],
                        cwd=ROOT, check=True)

@@ -21,7 +21,7 @@ $$
 $$
 \big[\lfloor\tau-\delta\rfloor+1,\ \lceil\tau+\delta\rceil\big].
 $$
-For large $n$ this contains at most two consecutive integers. If $\tau$ stays more than $\delta$ from every integer, all three equal $\lceil\tau\rceil$ with high probability. No distribution inside the rounding window is claimed. We do not assert the same occurrence count in the basic language.
+For large $n$ this contains at most two consecutive integers. If $\tau$ stays more than $\delta$ from every integer, all three equal $\lceil\tau\rceil$ with high probability. The [follow-up note](TRANSFER_WINDOW.md) gives separate transition laws inside the rounding window and an explicit finite bound for the gap between the languages. We do not assert the same occurrence count in the basic language.
 
 At $p=1/2$ the location is $\log_2 n-2\log_2\log_2 n-\log_2(\ln 2)$. A fixed formula valid on $B$ therefore transfers with high probability. The theorem controls *all* formulas up to the lower cutoff on one event, even with arbitrarily many letters.
 

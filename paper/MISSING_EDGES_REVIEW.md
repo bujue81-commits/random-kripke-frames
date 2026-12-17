@@ -34,6 +34,13 @@ The statements hc and hp in Lemmas 3 and 4 remain hypotheses. Thus the formal pr
 * [GrowingTargets](../RandomKripke/GrowingTargets.lean) excludes all noncentral targets in an explicit growing size range simultaneously.
 * [CentreTransfer](../RandomKripke/CentreTransfer.lean) proves simultaneous transfer up to a growing number of local diamond occurrences. [RectangleCover](../RandomKripke/RectangleCover.lean) characterizes the minimum number of distinct local tests in the universal language on every nonempty finite frame. Sections 3–5 of the companion note give the separate hand proof of two-point concentration.
 
+## Probability inside the two-integer window
+
+[Two transition laws](TRANSFER_WINDOW.md) gives a proposed distribution and a finite example where the languages require different numbers of distinct tests. The main points for scrutiny are the elimination of covers without singleton sides in Section 4, the private points in Section 5, and the near-pair contribution to higher factorial moments in Section 6.
+
+* [StarDeletion](../RandomKripke/StarDeletion.lean) verifies the restriction imposed on unpaired rows, given the stated incidence conditions. [SignedTests](../RandomKripke/SignedTests.lean) and [RootedTests](../RandomKripke/RootedTests.lean) check the two separator constructions.
+* [AnchorProbability](../RandomKripke/AnchorProbability.lean) proves positive association on weighted Boolean cubes and the bound for overlapping one-bit and two-bit tests. The global union bounds, distributional limit and their application to the finite example remain hand proofs.
+
 ## Reproduction
 
 Use Python 3.11 or later with assertions enabled and Lean 4.36.0 on PATH. The included `lean-toolchain` selects the version for elan. From the review root run
@@ -42,7 +49,7 @@ Use Python 3.11 or later with assertions enabled and Lean 4.36.0 on PATH. The in
 python experiments/verify_missing_edges.py
 ~~~
 
-The runner builds nine modules in a temporary directory, checks the dependency reports of all 119 theorem declarations and runs five finite checks. Only Lean Std and the Python standard library are used. To run only the finite checks use
+The runner builds thirteen modules in a temporary directory, checks the dependency reports of all 148 theorem declarations and runs seven checks. Only Lean Std and the Python standard library are used. To run only the finite checks use
 
 ~~~sh
 python experiments/cycle_separator_audit.py
@@ -50,9 +57,11 @@ python experiments/missing_cycle_logic.py
 python experiments/rooted_cycle_audit.py
 python experiments/fair_neighbours_audit.py
 python experiments/rectangle_transfer_audit.py
+python experiments/transfer_window_audit.py
+python experiments/transfer_gap_certificate.py
 ~~~
 
-The first check constructs 468 formulas, compares 42,912 one-variable valuations on cycles and repairs, and exhausts all 65,536 four-point relations. The universal formulas at lengths 2 and 3 fail on 6,205 and 128 frames respectively. Of the 6,003 four-point frames with universal two-step relation, the corresponding counts are 569 and 64. The last two scripts independently check exact path, common-neighbour and quotient counts, 10,922 extension patterns, rectangle covers, and common-predecessor moments. These are finite consistency checks. They cannot establish asymptotic bounds.
+The first check constructs 468 formulas, compares 42,912 one-variable valuations on cycles and repairs, and exhausts all 65,536 four-point relations. The universal formulas at lengths 2 and 3 fail on 6,205 and 128 frames respectively. Of the 6,003 four-point frames with universal two-step relation, the corresponding counts are 569 and 64. Scripts four and five independently check exact path, common-neighbour and quotient counts, 10,922 extension patterns, rectangle covers, and common-predecessor moments. The sixth checks signed-demand intersections under three biases, repeated anchors and small clusters. The last script encloses the fourteen error terms of Section 8 by rational arithmetic. No finite enumeration establishes the asymptotic claims.
 
 To rebuild the PDF with Tectonic from the review root run
 
