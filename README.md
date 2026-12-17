@@ -4,14 +4,12 @@ This branch studies surjective bounded-morphic images of random labelled Kripke 
 
 ## Relative non-finite axiomatizability
 
-The [missing-cycle draft](paper/NONFINITE_AXIOMATIZABILITY.md) proposes a proof of [Goranko's Conjecture 4.8](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=17) for both modal languages. Sections 1–4 use a cycle of absent edges. Restoring just one edge changes the image probability from a zero limit to a one limit. At a fixed valuation a short formula cannot detect every possible restoration. Section 5 separately derives exact depth bounds for a fixed number of variables.
+The [eight-page research note](output/pdf/MISSING_EDGES.pdf) ([LaTeX source](paper/MISSING_EDGES.tex)) proposes a proof of [Goranko's Conjecture 4.8](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=17) in both languages. Pages 1–4 construct a one-variable formula missed by any given finite extension inside the almost sure logic. Page 5 derives an independent family and states simultaneous sharp bounds on modal depth and the number of distinct modal subformulas. Pages 6–8 prove the lower bounds.
 
-The [Lean module](RandomKripke/InvisibleEdge.lean) proves the edge argument, preservation under surjective bounded morphisms and conditional separation under normal inference rules. The probabilistic and characteristic-formula inputs remain hand proofs awaiting independent review. See the [Chinese overview and literature notes](docs/MARKED_CYCLES_REVIEW_ZH.md).
+The [edge argument](RandomKripke/InvisibleEdge.lean) and [one-variable construction](RandomKripke/CycleSeparator.lean) are formalized in Lean. The fair-model reduction still assumes the countable-frame image property and three probability limits. These inputs and the sharp bounds are hand proofs awaiting independent review. See the [review instructions](paper/MISSING_EDGES_REVIEW.md), [Chinese overview](docs/MARKED_CYCLES_REVIEW_ZH.md) and [earlier characteristic-formula proof](paper/NONFINITE_AXIOMATIZABILITY.md).
 
 ```sh
-lean RandomKripke/InvisibleEdge.lean
-python experiments/missing_cycle_logic.py
-python experiments/rooted_cycle_audit.py
+python experiments/verify_missing_edges.py
 ```
 
 ## Review copy v0.3

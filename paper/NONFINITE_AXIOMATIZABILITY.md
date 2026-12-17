@@ -1,5 +1,7 @@
 # Relative non-finite axiomatizability of almost sure frame validity
 
+For the one-variable strengthening and simultaneous sharp bounds see the [standalone paper](../output/pdf/MISSING_EDGES.pdf) and [review instructions](MISSING_EDGES_REVIEW.md). This earlier argument uses the full characteristic diagram. The separate [Lean construction](../RandomKripke/CycleSeparator.lean) instead uses disjoint peripheral sets and dispenses with the hypothesis that a separating formula exists.
+
 Research draft for independent review. The main argument is self-contained apart from the standard description of the countable random frame. It proposes a proof of [Goranko, AiML 2020, Conjecture 4.8, p. 265](https://www.aiml.net/volumes/volume13/Goranko.pdf). It requires neither Conjecture 4.5 nor a classification of finite targets. Section 5 gives a separate quantitative refinement.
 
 ## 1. Statement
