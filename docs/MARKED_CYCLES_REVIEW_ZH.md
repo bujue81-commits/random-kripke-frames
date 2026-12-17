@@ -38,7 +38,7 @@
 
 * [Lean 模块](../RandomKripke/InvisibleEdge.lean)只依赖 Std。exceptions 和 cycle_transfer 检查补边论证，按局部算子出现次数计。image_valid 检查满射有界态射对公式有效性的保持。sound 检查统一代换、分离规则和必然化规则。not_generated 对任意有限公理表给出条件式分离结论。
 * [单变量模块](../RandomKripke/CycleSeparator.lean)显式构造公式。cycle_separator_exact 验证长度判别，cycle_logic_recovers 验证闭包能恢复所选的长度集合。fair_one_letter_gap 用标号关系的精确计数定义概率趋一，去掉了原来关于分离公式存在的假设。后续的 [bit_frame_gap](../RandomKripke/ExplicitFrame.lean) 已构造满足扩展性的可数框架，证明它映满这些循环，并用 [fair_two_steps](../RandomKripke/FairTwoSteps.lean) 证明两步可达趋一。[最终证明](../RandomKripke/FairSeparation.lean)结合所有长度同时趋零和补边后沿子序列的概率下界，消除了主结论对两条概率引理的依赖假设。手稿的精确深度和全部模态子公式数界仍是手写证明。
-* 在仓库根目录运行 `python experiments/verify_missing_edges.py` 可检查26 个模块的 303 条定理并运行八组核验。[单变量检查](../experiments/cycle_separator_audit.py)构造 468 个公式，测试 42,912 种赋值，并对所有四点关系分别通过枚举命题赋值和枚举集合分划交叉核对。
+* 在仓库根目录运行 `python experiments/verify_missing_edges.py` 可检查 27 个模块的 327 条定理并运行九组核验。[单变量检查](../experiments/cycle_separator_audit.py)构造 468 个公式，测试 42,912 种赋值，并对所有四点关系分别通过枚举命题赋值和枚举集合分划交叉核对。
 * [类型核验](../experiments/missing_cycle_logic.py)比较 3,768 个颜色分划，并检查 693 个命名构造。[指定点核验](../experiments/rooted_cycle_audit.py)穷举四点框架的全部 65,536 种关系，按 17 个不同的有理边概率核对 6 种固定选择的一阶矩因子，另检验 170,432 次局部类型相等。程序不验证渐近极限。
 
 * [反方向的统一传递](FAIR_FRAME_LIMITS_ZH.md)研究可数框架上有效、在有限样本上失败的公式。Lean 已验证缺边矩形覆盖判据和一组统一充分界。[临界区间的两种概率公式](../paper/TRANSFER_WINDOW.md)另有手写证明。两种语言的反例构造、删点引理和重叠事件概率下界已有 Lean 核验。

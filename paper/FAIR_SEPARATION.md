@@ -2,12 +2,14 @@
 
 The question is [Goranko (2020), Conjecture 4.8, p. 265](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=17). Given every validity of the countable random frame, can a finite list of additional axioms generate all almost-sure finite-frame validities by normal modal rules? The formal answer is **no**, in the basic language and in its extension by the universal modality. One propositional letter suffices to exhibit an omitted formula.
 
-This note describes the formal argument for independent fair directed edges, loops included. It also gives a strict hierarchy of possibly infinite sets of generators. The [manuscript](../output/pdf/MISSING_EDGES.pdf) uses a different probability argument covering every fixed edge probability in $(0,1)$. Those additional probabilities and the sharp depth results there remain hand proofs. The correspondence between the formal definitions and the literature is open to independent review.
+This note describes the formal argument for independent fair directed edges, loops included. It also gives a strict hierarchy of possibly infinite sets of generators. The [seven-page paper](../output/pdf/CYCLE_EXTENSIONS.pdf) presents this argument and the extension theorem below. The [earlier manuscript](../output/pdf/MISSING_EDGES.pdf) uses a different probability argument covering every fixed edge probability in $(0,1)$. Those additional probabilities and the sharp depth results there remain hand proofs. The correspondence between the formal definitions and the literature is open to independent review.
 
 ## Statements to inspect first
 
 | Lean declaration | Conclusion |
 |---|---|
+| [no_bit_frame_basis_in](../RandomKripke/CycleExtensions.lean) | A direct statement with all formulas, proof lines, substitutions and rules confined to the chosen language. |
+| [finite_cover_iff and optimal_supplement_iff](../RandomKripke/CycleExtensions.lean) | Finite supplements are characterized by inclusion up to finitely many lengths. A single one-letter formula can attain the optimal local test bound in the universal language. |
 | [explicit_fair_separation](../RandomKripke/FairSeparation.lean) | Given any finite list of almost-sure validities, a one-letter almost-sure validity is underivable over the base and the list. |
 | [extension_no_finite_basis and no_finite_normal_basis](../RandomKripke/FairSeparation.lean) | The negation of a finite relative basis for any countable frame with the extension property, and unconditionally for the explicit bit frame. |
 | [test_logic_gap](../RandomKripke/TestHierarchy.lean) | Even all almost-sure axioms with fewer than $m$ distinct local tests together miss the length-$m$ separator in either language. |
@@ -87,8 +89,20 @@ $$
 
 This gives $L_d\subsetneq L_{d+1}$ for every $d\ge0$. Their union is the entire almost-sure universal logic by `test_logic_union`. The basic separator also witnesses non-generation for $d<m$, even with the larger language allowed in the proof. The exact threshold above counts **local tests only**. The manuscript's Theorem 6 counts all distinct modal subformulas, including the universal box.
 
+## Comparing two sets of generators
+
+In [CycleExtensions](../RandomKripke/CycleExtensions.lean), `DerivesIn` checks the language of each initial formula and each substituted formula, and permits universal necessitation only for the extended language. `proof_in_fragment` shows every derived formula stays in that language. `forget_fragment` embeds this proof system into the stronger one used in the original separation. The closed result `no_bit_frame_basis_in` rules out equality between the logic of almost-sure validities and the normal extension by any finite list in that language.
+
+Here index $i$ names length $i+1$, so the missing loop at length one is included. Write $C(S)$ for `cycleTheory` with selected **lengths** $S$. Given a source $C(T)$ and a target $C(S)$, the question is whether the augmented source contains the target. This direction matters. If $T$ is a subset of $S$ the construction below also gives equality.
+
+* `omitted_cycle_model` and `theory_order` give the counterframe for each omitted length and the inclusion criterion without supplements.
+* `finite_cover_iff` and `bounded_cover_iff_finite` characterize two kinds of help, a finite list or an arbitrary set with a uniform test bound. Either works precisely when $S\setminus T$ is finite. The obstruction applies to arbitrary almost-sure formulas, including ones with many variables.
+* `single_formula_iff` takes the conjunction of the missing generators on the same letter. It is a theorem of the target. `universal_cover_iff` and `optimal_supplement_iff` prove the exact threshold for the extended language, since all conjuncts share the same list of local operands. The empty difference has cost zero and an infinite difference admits no common finite bound.
+
+The [finite comparison audit](../experiments/cycle_extension_audit.py) checks 8,192 ordered pairs across both languages, using every subset of lengths one through six. It evaluates the actual one-letter generators on their counterframes and counts shared operands. The lower bound for unrestricted supplemental formulas comes from the proof.
+
 ## Reproduction and review
 
-Run `python experiments/verify_missing_edges.py --replay` with the pinned Lean version and Python 3.11 or later. The [runner](../experiments/verify_missing_edges.py) rebuilds in a temporary directory, checks the public signatures and theorem dependencies, and asks Lean's own kernel to replay the hierarchy module and its imports from a fresh environment. Omit `--replay` to skip this extra pass. The [finite counting audit](../experiments/cycle_estimate_audit.py) independently enumerates relations through four points and checks path overlaps and parameter inequalities on small examples.
+Run `python experiments/verify_missing_edges.py --replay` with the pinned Lean version and Python 3.11 or later. The [runner](../experiments/verify_missing_edges.py) rebuilds in a temporary directory, checks the public signatures and theorem dependencies, and asks Lean's own kernel to replay the cycle extension module and its imports from a fresh environment. Omit `--replay` to skip this extra pass. The [finite counting audit](../experiments/cycle_estimate_audit.py) independently enumerates relations through four points and checks path overlaps and parameter inequalities on small examples.
 
 The kernel checks the stated definitions and proofs. Reviewers should check the interpretation of normal closure and the countable extension property against the original question. No conclusion about recursive axiomatizability, completeness of a proposed infinite basis, or priority is assumed.

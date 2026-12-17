@@ -1,0 +1,275 @@
+% Compile with Tectonic from the review root. Keep cycle_figure.pdf beside this file.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=29mm,bottom=28mm,headheight=16pt,headsep=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,color,graphicx}
+\definecolor{ink}{rgb}{0.065,0.17,0.25}
+\definecolor{blue}{rgb}{0.02,0.33,0.42}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={Finite extensions of the logic of the countable random frame}]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\AS}{\mathrm{A}}
+\newcommand{\CR}{\mathrm{R}}
+\newcommand{\G}{G_n}
+\newcommand{\D}{D_m}
+\newcommand{\U}{[U]}
+\newcommand{\di}{\Diamond}
+\newcommand{\PC}{\mathcal C}
+\newcommand{\ttname}[1]{{\small\texttt{#1}}}
+\linespread{1.06}
+\newcommand{\hlabel}[1]{\par\medskip\noindent{\color{blue}\bfseries #1.}\enspace}
+\newcommand{\heading}[2]{\par\noindent{\color{blue}\small\bfseries #1}\par
+  \vspace{4pt}\noindent{\color{ink}\Large\bfseries #2}\par\medskip}
+\makeatletter
+\def\ps@note{\def\@oddhead{\vbox{\hbox to \textwidth{%
+  \color{blue}\small Finite extensions of the logic of the countable random frame\hfil
+  \normalfont\small\itshape Review draft}\vskip4pt\color{blue}\hrule height .45pt}}
+  \let\@evenhead\@oddhead\def\@oddfoot{\hfil{\small\thepage}\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{blue}\small RESEARCH NOTE\quad / \quad FAIR LABELLED FRAMES\quad / \quad REVIEW DRAFT}\par
+\medskip
+\noindent{\color{ink}\LARGE\bfseries
+Finite extensions of the logic of the\\[3pt]
+countable random frame\par}
+\medskip
+\noindent{\color{blue}\rule{\textwidth}{.7pt}}\par
+\smallskip
+\noindent\textbf{Abstract.}
+We give a Lean-formalized proof of relative non-finite axiomatizability for almost sure frame validity, in the basic modal language and with the universal modality. The witnesses use one propositional letter. They generate logics $\PC(S)$ indexed by sets of positive integers. Adding finitely many almost sure validities to $\PC(T)$ suffices to derive all of $\PC(S)$ exactly when $S\setminus T$ is finite. In the universal language we also compute the minimum budget of distinct local modal tests needed for the added axioms. The proof combines a simultaneous bound for missing cycles of all lengths with a positive image probability for each one-edge repair along a sequence of sample sizes.
+
+\bigskip
+\heading{1}{The relative basis problem}
+Let $\G$ be a relation on $n$ labelled points. Every ordered pair, including each loop, is present independently with probability $1/2$. Write $F\models a$ for truth at every point under every valuation on $F$. In either language write
+\[
+  \CR=\operatorname{Log}(B),\qquad
+  \AS=\{a:\Prob(\G\models a)\to 1\},
+\]
+where $B$ is the countable random frame. The basic language has countably many propositional letters, Boolean connectives and a local diamond $\di$ for the successor relation. The extended language adds a box $\U$ quantifying over all vertices. A normal extension uses modus ponens, uniform substitution and necessitation for each box in the language. It starts with all formulas in the given logic and the specified additional axioms.
+
+Goranko and Kapron \cite{GK} proved that the basic logic of $B$ has no finite basis. The relative question grants the entire logic $\CR$ at the outset. Even an infinite independent family of additional validities might conceivably follow from a different finite list. Our argument treats every such list.
+
+\begin{thm}[Relative separation]\label{main}
+For every finite $\Gamma\subseteq\AS$ there is a finite frame validating $\CR\cup\Gamma$ and refuting a one-letter formula of $\AS$. This holds in both languages.
+\end{thm}
+
+This gives the negative answer predicted by Goranko \cite[Conjecture 4.8]{G}. In fact the conclusion holds for any family $\Gamma\subseteq\AS$ with a uniform bound on the number of distinct local tests per member. Substitutions and intermediate proof lines have no size restriction.
+
+\hlabel{Strategy}
+We remove a cycle of edges from a complete relation. The resulting frame refutes a specific almost sure validity. Every single-edge repair validates the entire almost sure logic. For a long enough cycle, each proposed additional axiom already holds before the repair. Sections 2--5 prove these assertions. Sections 6 and 7 use the same frames to compare arbitrary sets of generators.
+
+\newpage
+\heading{2}{How a countervaluation survives a repair}
+Take $m\ge1$. The frame $\D$ has a centre $c$ and $m$ peripheral points $0,\ldots,m-1$. Include every edge except $i\to i+1$, with peripheral indices read modulo $m$. Write $P_{m,h}$ for the repair obtained by adding $h-1\to h$. In particular $D_1$ lacks one loop. Rows are sources in the example below.
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{cycle_figure.pdf}
+\end{center}
+
+\hlabel{The countable frame}
+The frame $B$ realizes every one-point extension over a finite set, with both directions and the new loop prescribed independently. This determines it up to isomorphism by back-and-forth. A surjection $f:G\to F$ is a bounded morphism if
+\[
+  f[R_G(x)]=R_F(f(x))\qquad\text{for every }x.
+\]
+Write $G\twoheadrightarrow F$ for existence. Pulling valuations back along $f$ shows that validity passes to $F$, by induction using surjectivity for $\U$.
+
+Every finite frame with a point joined in both directions to all points, itself included, is an image of $B$. Label the first vertex by that centre. Enumerate all pairs of a source vertex and a target label, taking sources in order. For each required hit, choose a fresh vertex beyond the assigned initial segment, prescribe only the requested incoming edge on that segment, and give the new point the required label. Give any skipped vertices the centre label. Extend the segment by at least one point per step, even when no hit is required. No forbidden edge is created and the first vertex forces surjectivity. Thus $\D\models\CR$.
+
+\hlabel{Local tests}
+Use $\neg,\wedge,\di$ and, when available, $\U$. Expand $\Box a$ as $\neg\di\neg a$. Count the distinct syntactic operands $a$ of subformulas $\di a$, including nested ones. Repetitions count once and $\U$ contributes no local test.
+
+\begin{lem}\label{repair}
+If $a$ has fewer than $m$ local tests and fails on $\D$, it fails on some $P_{m,h}$.
+\end{lem}
+\begin{proof}
+Fix a countervaluation. For each nonempty operand truth set, mark one witness. Choose an unmarked peripheral point $h$. Restore the edge into $h$. Induction preserves all truth sets. Only row $h-1$ could acquire a new diamond witness, and it already saw the marked witness whenever the operand had any witness at all. Boolean and universal steps preserve equality. The choice of $h$ may depend on the valuation.
+\end{proof}
+
+\newpage
+\heading{3}{One letter detects exactly one length}
+For a set $S$ of vertices put $N(S)=\{x:R(x)\cap S=\varnothing\}$, where $R(x)$ is the successor set. A \emph{missed cycle} of length $m$ is a tuple of pairwise disjoint nonempty sets satisfying
+\begin{equation}\label{eq}
+ A_i=N(A_{i+1})\qquad(0\le i<m).
+\end{equation}
+The operation $N$ on truth sets is expressed by $\neg\di$. Use a single letter $p$ and put $b_0=p$, $b_{j+1}=\neg\di b_j$ and $\theta_i=b_{m-1-i}$. Write $\mathcal B$ for $\U$ in the universal language and $\Box\Box$ in the basic language. Define
+\[
+\begin{aligned}
+ H_m&=\bigwedge_{i<j<m}\neg(\theta_i\wedge\theta_j)
+      \ \wedge\ \bigwedge_{i<m}(\theta_i\leftrightarrow\neg\di\theta_{i+1}),\\
+ \psi_m&=\neg\left(\bigwedge_{i<m}\di\theta_i\ \wedge\ \mathcal B H_m\right).
+\end{aligned}
+\]
+Here $\theta_m=\theta_0$. In the universal language all local operands belong to $\{b_0,\ldots,b_{m-1}\}$. The empty conjunction is a tautology over $p$.
+
+\begin{lem}\label{exact}
+For positive $m,k$ one has $D_k\models\psi_m$ exactly when $m\ne k$.
+\end{lem}
+\begin{proof}
+On $D_m$ let $p$ hold just at $m-1$. Then $\theta_i$ names $i$ and the centre refutes $\psi_m$. Conversely every ordered pair in $D_k$ is joined by a walk of length two via the centre, so failure forces \eqref{eq} in both languages. A nonempty set missed by a row can only be a singleton peripheral point. The singletons follow the peripheral cycle, giving $k\mid m$, while disjointness gives $m\le k$.
+\end{proof}
+
+In $\G$ the probability that some pair lacks a two-step walk is at most $n^2(3/4)^{n-2}$ for $n\ge2$, by using intermediate points other than the endpoints. Outside this event failure of any $\psi_m$ forces a missed cycle.
+
+\hlabel{Counting missed cycles}
+Fix $|S|=a$, $|T|=b$. The event $N(S)=T$ requires zero entries in $b$ rows of the $a$ columns in $S$, and a hit in each remaining row. Its probability is $2^{-ab}(1-2^{-a})^{n-b}$. For a fixed disjoint tuple the equations in \eqref{eq} concern disjoint columns and hence are independent. This includes the two opposite blocks when $m=2$.
+
+For each size profile bound the number of disjoint tuples by the product of the individual binomial coefficients. This relaxes only the count of choices. We never multiply event probabilities for overlapping column sets. Absorb the coefficient at the arriving size into the transition
+\[
+ K_n(a,b)=\binom nb 2^{-ab}(1-2^{-a})^{n-b}.
+\]
+Writing $a_i=|A_i|$ and $a_m=a_0$, the union bound becomes
+\begin{equation}\label{prod}
+ \Prob(\text{a missed }m\text{-cycle})\le
+ \sum_{1\le a_0,\ldots,a_{m-1}\le n}\ \prod_{i<m} K_n(a_{i+1},a_i).
+\end{equation}
+
+\newpage
+\heading{4}{A bound uniform in the cycle length}
+Choose the integer $t$ with $t2^t\le n<(t+1)2^{t+1}$. We bound $K_n(a,b)$ by a product of a function of $a$ and a function of $b$. Each size in a cycle will receive both factors.
+
+\begin{lem}\label{envelope}
+For integers $D\ge1$, $t\ge 4D^2+2D$ and $1\le a,b\le n$,
+\[
+    D\,2^{|a-t|}K_n(a,b)\le 8(1+|b-t|)^2.
+\]
+\end{lem}
+\begin{proof}
+Set $q=2^{-a}\le1/2$, $r=(1-q)/q\ge1$ and $p_j=\binom Nj q^j(1-q)^{N-j}$ for any $N$, taking $p_j=0$ outside the support. We first prove $Dp_k\le2$ when $k\ge4D^2+D$. Assume $p_k>0$. The neighbouring masses satisfy
+\[
+   (j+1)r p_{j+1}=(N-j)p_j.
+\]
+If $k(r+1)\le N$, take $D$ terms starting at $k$ and moving up. For $k\le j<k+D$ the deficit of the ratio $p_{j+1}/p_j$ from one is at most $D(r+1)/((j+1)r)\le1/(2D)$. The block is inside the support since $N\ge2k$.
+
+If $k(r+1)>N$, take the block moving down. For $k-D\le j<k$, use
+$N-j\le(j+1)r+D(r+1)$. Thus $p_j/p_{j+1}\ge(1+1/(2D))^{-1}\ge1-1/(2D)$. In both directions the first $D$ terms are at least $p_k/2$ by Bernoulli's inequality. Their sum is at most one.
+
+Put $g=1+|b-t|$. For $k\ge b-1$ we have $Dp_k\le2g$ for any $N$. Indeed, if $k<4D^2+D$ then $b\le4D^2+D$ and $g\ge D$. For $a\le t$ the binomial shift gives
+\[
+  2^{t-a}K_n(a,b)=\frac{(b+1)2^t}{n+1}K_{n+1}(a,b+1)
+   \le 2g\,K_{n+1}(a,b+1).
+\]
+Here $b+1\le 2tg$. For $a>t$ the reverse shift gives
+\[
+ 2^{a-t}K_n(a,b)=\frac{n}{b2^t}K_{n-1}(a,b-1)
+    \le 4g\,K_{n-1}(a,b-1),
+\]
+since $t+1\le 2bg$. Apply the bound $2g/D$ in each display.
+\end{proof}
+
+In \eqref{prod} each size occurs once at each end of a transition. Lemma~\ref{envelope} therefore bounds the sum by
+\[
+ \left(\frac8D\sum_{b=1}^n (1+|b-t|)^2\,2^{-|b-t|}\right)^m
+ \le \left(\frac{192}{D}\right)^m .
+\]
+Indeed each distance occurs at most twice, and with $F(j)=2^{-j}(2j^2+8j+12)$ we have $F(j)-F(j+1)=(j+1)^2 2^{-j}$. Each one-sided sum is at most $F(0)=12$.
+
+Given an integer $k\ge1$, choose $D=192(k+1)$ and take $n$ large enough for the lemma. Disjointness forces $m\le n$. Thus the probability of any missed cycle is bounded by $\sum_{m=1}^n(k+1)^{-m}<1/k$. Together with the two-step estimate, this shows that with probability tending to one, \emph{all} $\psi_m$ hold simultaneously in both languages.
+
+\newpage
+\heading{5}{A positive probability for each repair}
+A formula that fails on $P_{m,h}$ fails on every frame mapping onto it. A lower bound along arbitrarily large sizes therefore suffices to rule out almost sure validity.
+
+\begin{lem}\label{freq}
+For each $m\ge1$ and $h<m$, there are arbitrarily large $n$ such that
+\[
+   \Prob(\G\twoheadrightarrow P_{m,h})\ge1/4.
+\]
+\end{lem}
+\begin{proof}
+For any integer $s\ge\max(4,6m^2,4(m+1))$ let
+\[
+ a=3ms,\qquad H=3(m-1)s,\qquad b=2^{H+s},\qquad n=2^{H+2s}.
+\]
+Since $2ma\le s^2\le2^s$ and $a=H+3s$, we have
+\[
+ mab+a\le n,\qquad 2ma\,2^H\le b,\qquad 4n(m+1)\le2^a.
+\]
+Give each peripheral label $a$ slots, each with a separate pool of $b$ candidate vertices, and reserve $a$ other vertices for the centre. Choose one vertex per slot, sending all unused vertices to the centre. There are $L=b^{ma}$ selections.
+
+\hlabel{First moment}
+A selection passes the partial test if all $M=(m-1)a^2$ edges forbidden between the chosen vertices are absent. This has probability $2^{-M}$. For each row and each allowed label, require a hit to one of the $a$ chosen vertices of that label, using the reserves for the centre. Each demand uses $a$ bits untouched by the partial test. Conditional on passing it, the probability of missing any demand is at most $n(m+1)2^{-a}\le1/4$. A complete pass gives a bounded morphism, including for all rows sent to the centre. Let $Z$ be $2^M$ times the number of complete passes. Then $\E Z\ge 3L/4$.
+
+\hlabel{Overlapping selections}
+Write $k_i$ for the number of matching slots at label $i$. The remaining forbidden blocks form a directed path starting at $h$. The number of shared forbidden pairs is $J=\sum_{i\to j}k_i k_j$ along this path, because candidate pools are disjoint. We claim
+\[
+   mJ\le(m-1)a\sum_i k_i.
+\]
+On the edge from rank $r$ to rank $r+1$, starting with rank zero, bound $m-1-r$ copies of $k_i k_j$ by $ak_i$ each and $r+1$ copies by $ak_j$ each. Every vertex receives coefficient $m-1$. For $m=1$ the sum is empty.
+
+\hlabel{Second moment}
+The joint partial probability is $2^{-2M+J}$. Since $J\le H\sum k_i$, for each first selection the sum of $2^J$ over second selections is bounded by $(b-1+2^H)^{ma}\le 2L$. Indeed $(1+2^H/b)^{ma}\le e^{1/2}<2$. Summing over first selections gives $\E Z^2\le2L^2$, since every complete pass is partial. Let $I$ indicate the image event. If $I=0$ then $Z=0$, and otherwise $(Z-2L)^2\ge0$ gives the middle inequality below.
+\[
+  3L^2\le4L\,\E Z\le\E Z^2+4L^2\E I\le 2L^2+4L^2\E I.\qedhere
+\]
+\end{proof}
+
+\newpage
+\heading{6}{Comparing theories generated by cycles}
+\begin{proof}[Proof of Theorem~\ref{main}]
+By Lemma~\ref{freq}, every $P_{m,h}$ validates every member of $\AS$. If $a\in\AS$ has fewer than $m$ distinct local tests, Lemma~\ref{repair} now gives $D_m\models a$. Take $m$ above a common bound for the tests of the members of $\Gamma$. Then $D_m\models\CR\cup\Gamma$. Frame validity is closed under all normal rules, including arbitrary uniform substitution. By Section~4 and Lemma~\ref{exact}, $\psi_m$ is in $\AS$ and fails on $D_m$.
+\end{proof}
+
+\hlabel{The interval of logics}
+For completeness we justify $\CR\subseteq\AS$ directly. Fix a formula with $d$ diamond occurrences. With high probability every set of at most $2d$ vertices has an outside point joined to all of them in both directions. For a fixed set the failure probability is at most $(1-4^{-2d})^{n-2d}$ when $n>2d$, and there are only polynomially many sets.
+
+Given a countervaluation, for each diamond mark one witness for its operand and one point where the diamond fails, whenever these exist. Choose such a common neighbour $z$ of the marked points. Add all edges into and out of $z$, including its loop. Induction preserves every truth set. At $z$ each nonempty operand already had a visible witness. If a diamond failed anywhere, $z$ could not itself satisfy its operand, as the marked failing point already saw $z$. Thus no new hit changes a false diamond elsewhere. The resulting frame has a centre, hence is an image of $B$, proving the inclusion.
+
+For any set $S$ of positive integers, let $\PC(S)$ be the normal extension of $\CR$ by the $\psi_m$ with $m\in S$. Then $\CR\subseteq\PC(S)\subseteq\AS$ since $\AS$ is closed under the normal rules, using finite intersections of events of probability tending to one. Lemma~\ref{exact} gives
+\[
+  D_m\models\PC(T)\ \Longleftrightarrow\ m\notin T,\qquad
+  \PC(S)\subseteq\PC(T)\ \Longleftrightarrow\ S\subseteq T .
+\]
+
+In particular $S\mapsto\PC(S)$ embeds the inclusion order of all subsets of the positive integers. Distinct choices give continuum many logics in the interval. We next ask when a finite supplement can overcome a failure of inclusion. We require the augmented source to \emph{contain} the target. It may still have theorems outside the target.
+
+\begin{thm}[Finite supplements]\label{finite}
+For sets $S,T$ of positive integers the following conditions are equivalent in each language.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item $\PC(T)$ together with finitely many formulas of $\AS$ generates every formula of $\PC(S)$.
+\item The same is possible with an arbitrary family in $\AS$ having a uniform finite bound on the distinct local tests per member.
+\item $S\setminus T$ is finite.
+\item A single one-letter formula belonging to $\PC(S)$ suffices as the supplement.
+\end{enumerate}
+\end{thm}
+
+When $T\subseteq S$, the supplement in the fourth condition generates exactly $\PC(S)$ over $\PC(T)$. Without that inclusion, finite supplements work in both directions precisely when the symmetric difference of the two sets of lengths is finite.
+
+\newpage
+\heading{7}{The optimal supplement}
+\begin{proof}[Proof of Theorem~\ref{finite}]
+The first condition implies the second. Given a bound $d$ as in the second, suppose $m\in S\setminus T$ and $m>d$. Then $D_m$ validates $\PC(T)$ and every supplemental formula by the argument of Theorem~\ref{main}, but refutes $\psi_m\in\PC(S)$. Hence $S\setminus T\subseteq\{1,\ldots,d\}$. For the third condition take the finite conjunction
+\[
+       \chi_{S,T}=\bigwedge_{m\in S\setminus T}\psi_m .
+\]
+Use the same letter in every conjunct. This formula belongs to $\PC(S)$, and each missing generator follows from it by propositional reasoning. The empty conjunction can be replaced by $p\to p$. This proves the fourth condition, which implies the first because $\PC(S)\subseteq\AS$.
+\end{proof}
+
+\begin{cor}\label{optimal}
+In the universal language the least possible common test bound for a supplement is $\max(S\setminus T)$, taking zero for the empty set and infinity for an unbounded set. When finite it is attained by $\chi_{S,T}$.
+\end{cor}
+\begin{proof}
+The preceding proof gives necessity for arbitrary families. For sufficiency observe that every local operand in every conjunct is among $b_0,\ldots,b_{d-1}$ when all missing lengths are at most $d$. Their conjunction adds no test.
+\end{proof}
+
+For example, missing lengths $2,3,5$ need exactly five tests, shared across the three conjuncts. Even all almost sure formulas with at most four tests would leave $D_5$ as a counterframe. Taking the source set empty shows that adjoining all almost sure formulas with at most $d$ tests gives a strictly increasing hierarchy in the universal language. Its union is $\AS$ because every formula has finite syntax.
+
+\hlabel{Scope of the verification}
+The Lean development uses integers throughout. It counts failures among $2^{n^2}$ words and requires their proportion eventually below each $1/k$, $k\ge1$. The countable frame is specified by the extension property, also realized by an explicit relation on the natural numbers. The module \ttname{CycleExtensions} confines every line of a proof to the chosen language and uses index $i$ for length $i+1$. Its principal declarations are \ttname{no\_bit\_frame\_basis\_in}, \ttname{finite\_cover\_iff}, \ttname{bounded\_cover\_iff\_finite}, \ttname{single\_formula\_iff}, \ttname{universal\_cover\_iff} and \ttname{optimal\_supplement\_iff}.
+
+The results concern normal extensions for the fair labelled model. This argument does not decide whether there is a recursive axiomatization or whether the characteristic formulas proposed in \cite[Conjecture 4.5]{G} suffice.
+
+{\small
+\begin{thebibliography}{2}
+\bibitem{G} V. Goranko. \href{https://www.aiml.net/volumes/volume13/Goranko.pdf}{The modal logic of almost sure frame validities in the finite}. \emph{Advances in Modal Logic} 13 (2020), 249--268.
+\bibitem{GK} V. Goranko and B. Kapron. \href{https://doi.org/10.1007/s001530100135}{The modal logic of the countable random frame}. \emph{Archive for Mathematical Logic} 42 (2003), 221--243.
+\end{thebibliography}}
+\end{document}

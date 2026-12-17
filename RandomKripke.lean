@@ -32,3 +32,4 @@ import RandomKripke.RepairEdges
 import RandomKripke.RepairCompletion
 import RandomKripke.FairSeparation
 import RandomKripke.TestHierarchy
+import RandomKripke.CycleExtensions

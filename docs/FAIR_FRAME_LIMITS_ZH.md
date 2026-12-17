@@ -69,4 +69,4 @@ $$
 * [映满判据](../RandomKripke/GrowingTargets.lean)给出一个统一事件。当 $m\le n$ 时，存在点数不超过 $m$ 的无中心有界态射满射像的概率至多 $n^m(1-4^{-m})^{n-m}$。对所有满足 $m+4^m(m+1)\lceil\log_2 n\rceil\le n$ 的大小，合计失败概率至多 $1/n$。
 * [公式传递](../RandomKripke/CentreTransfer.lean)中，每个局部算子出现位置最多需要两个见证点。当 $2d\le n$ 时，存在局部算子出现次数至多 $d$ 的区分公式的概率至多 $n^{2d}(1-4^{-2d})^{n-2d}$。把上一条中的 $m$ 换成 $2d$，也得到统一的 $1/n$ 界。这个充分界还达不到手写稿中的精确阈值。
 
-运行 `python experiments/verify_missing_edges.py` 可在临时目录重建 26 个只依赖 Lean Std 的模块，检查 303 条定理的依赖并运行八组核验。[猜想 4.8 方向的最新证明](FAIR_SEPARATION_ZH.md)已在公平模型中消去两个概率假设。它只需要补边后映满概率在任意大的某些规模上至少为四分之一。
+运行 `python experiments/verify_missing_edges.py` 可在临时目录重建 27 个只依赖 Lean Std 的模块，检查 327 条定理的依赖并运行九组核验。[猜想 4.8 方向的最新证明](FAIR_SEPARATION_ZH.md)已在公平模型中消去两个概率假设。它只需要补边后映满概率在任意大的某些规模上至少为四分之一。
