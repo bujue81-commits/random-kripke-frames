@@ -40,3 +40,10 @@ import RandomKripke.CharacteristicSemantics
 import RandomKripke.OddCycles
 import RandomKripke.FiniteProposal
 import RandomKripke.CharacteristicGap
+import RandomKripke.SignedExtensions
+import RandomKripke.ProfileFrame
+import RandomKripke.CentredFiltration
+import RandomKripke.DepthTwo
+import RandomKripke.AlmostSureFMP
+import RandomKripke.OneTestFMP
+import RandomKripke.MarkedKernel

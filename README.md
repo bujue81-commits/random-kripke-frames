@@ -2,6 +2,14 @@
 
 This branch studies surjective bounded-morphic images of random labelled Kripke frames. Its scope includes the fair-model classification of central targets through five vertices and selected Lean formalizations.
 
+## Finite model property of the almost sure logic
+
+The [research note](paper/ALMOST_SURE_FMP.md) and [Chinese introduction](docs/ALMOST_SURE_FMP_ZH.md) give a common criterion in both languages. Lean verifies the existence of finite counterframes validating the entire almost sure logic for basic formulas of depth at most two and for formulas using a single distinct local diamond operand with arbitrary universal modalities. The general question remains open here. A [separate hand proof](paper/MARKED_KERNEL_IMAGES.md) studies ten- and twelve-point images for the oscillating MODAL-KERNEL formula.
+
+```sh
+python experiments/verify_as_fmp.py --replay
+```
+
 ## Characteristic formulas and Conjecture 4.5
 
 The [six-page research draft](output/pdf/CHARACTERISTIC_GAP.pdf) ([source](paper/CHARACTERISTIC_GAP.tex)) gives a proposed counterexample to [Goranko's Conjecture 4.5](https://www.aiml.net/volumes/volume13/Goranko.pdf#page=15). In both languages one countable frame validates the base and every proposed characteristic formula, yet refutes a fixed one-letter almost sure validity. The [countable proof](RandomKripke/CharacteristicGap.lean) and a separate [finite odd-cycle proof](RandomKripke/OddCycles.lean) are formalized in Lean for independent fair directed edges with loops.
