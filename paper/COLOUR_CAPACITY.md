@@ -2,6 +2,8 @@
 
 **Research draft.** The [Lean module](../RandomKripke/ColourCapacity.lean) proves the reduction assuming a coloured support principle. The probability arguments establishing the principle in the ranges below are hand proofs. The [audit](../experiments/colour_capacity.py) checks the finite partition and implements a decision procedure. Independent review of the estimates and constructions is needed.
 
+**Later results.** The [depth-three reduction](DEPTH_THREE_REDUCTION.md) also proves necessity of the unrestricted coloured principle across all finite test counts. The [general row constructions](ROW_CONSTRUCTIONS.md) and [two-letter rule draft](TWO_BIT_RULES.md) extend the census below. The 514 cases in Section 7 are an intermediate checkpoint.
+
 ## 1. Claim
 
 All ordered pairs of a labelled $n$-point frame, including loops, are independent fair bits. Let $A$ be the set of formulas valid with probability tending to one, quantifying over all valuations and points. Use Booleans, local diamond and universal box $U$. Expand local boxes by duality first. Fix two operands $p,q$ and a formula $a$ in which the only local diamond operands are among $p,q$, including any local operands inside $p,q$ themselves. There is **no bound on the number of propositional letters**.

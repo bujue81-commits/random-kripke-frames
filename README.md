@@ -4,13 +4,18 @@ This branch studies surjective bounded-morphic images of random labelled Kripke 
 
 ## Finite model property of the almost sure logic
 
+[Lean reduces the unrestricted problem](paper/DEPTH_THREE_REDUCTION.md) to basic formulas of depth exactly three of the form $\neg\Box\Box g$, where $g$ is a Boolean combination of atoms and diamonds of atoms. Equivalently, each such local rule realizable everywhere with probability of positive limsup must be realizable on a fixed positive image. The alphabet may grow.
+
+The [two-letter rule draft](paper/TWO_BIT_RULES.md) gives a proposed classification of all 65,536 Boolean rules on two letters and their two diamonds. It uses hand probability proofs and an exhaustive [boundary check](experiments/results/two_bit_rules.txt). Independent review of the asymptotic arguments is needed.
+
 The [research note](paper/ALMOST_SURE_FMP.md) and [Chinese introduction](docs/ALMOST_SURE_FMP_ZH.md) give a common criterion in both languages. Lean verifies the existence of finite counterframes validating the entire almost sure logic for basic formulas of depth at most two and for formulas using a single distinct local diamond operand with arbitrary universal modalities. The general question remains open here. A [separate hand proof](paper/MARKED_KERNEL_IMAGES.md) studies ten- and twelve-point images for the oscillating MODAL-KERNEL formula.
 
 The [independent-union draft](paper/INDEPENDENT_TESTS.md) gives a decision procedure and finite counterframes for any number of local tests when the formula requires their union to have no internal edges. Lean verifies the simultaneous copying criterion. The probabilistic proof is handwritten. The [one-letter, two-test reduction](paper/TWO_TEST_TABLES.md) and [completion draft](paper/TWO_TEST_COMPLETION.md) give a proposed decision procedure and a uniform 748-point counterframe bound in this fragment. The Lean proof assumes the probabilistic table principle. The hand estimates establishing that principle await independent review.
 
-The [many-letter draft](paper/COLOUR_CAPACITY.md) treats two test sets comparable by inclusion or distinguished by a hit from outside their union. It describes the new multiplicity constraints, gives a guarded decision procedure and lists [514 outstanding cases up to exchange](experiments/results/two_test_residual.txt). Here too Lean proves the reduction and the probability estimates are hand arguments.
+The [many-letter draft](paper/COLOUR_CAPACITY.md) treats two test sets comparable by inclusion or distinguished by a hit from outside their union. It describes multiplicity constraints and gives a guarded decision procedure. The [general constructions](paper/ROW_CONSTRUCTIONS.md) and [two-letter draft](paper/TWO_BIT_RULES.md) reduce the unresolved exact supports from 514 to [148 up to exchange](experiments/results/two_test_after_rules.txt).
 
 ```sh
+python experiments/verify_row_reduction.py --replay
 python experiments/verify_colour_capacity.py --replay
 python experiments/verify_as_fmp.py --replay
 python experiments/verify_test_assignments.py --replay

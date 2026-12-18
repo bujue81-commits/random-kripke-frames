@@ -50,3 +50,7 @@ import RandomKripke.MarkedKernel
 import RandomKripke.TestAssignments
 import RandomKripke.TwoTestTables
 import RandomKripke.ColourCapacity
+import RandomKripke.DepthThreeReduction
+import RandomKripke.RootedRowReduction
+import RandomKripke.CapacityEquivalence
+import RandomKripke.LocalRuleReduction
