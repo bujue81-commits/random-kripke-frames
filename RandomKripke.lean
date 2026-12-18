@@ -57,3 +57,4 @@ import RandomKripke.LocalRuleReduction
 import RandomKripke.ColourRecovery
 import RandomKripke.DeterminedRules
 import RandomKripke.GuardedSystems
+import RandomKripke.PaletteReduction
