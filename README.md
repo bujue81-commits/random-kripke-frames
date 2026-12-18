@@ -6,15 +6,18 @@ This branch studies surjective bounded-morphic images of random labelled Kripke 
 
 [Lean reduces the unrestricted problem](paper/DEPTH_THREE_REDUCTION.md) to basic formulas of depth exactly three of the form $\neg\Box\Box g$, where $g$ is a Boolean combination of atoms and diamonds of atoms. Equivalently, each such local rule realizable everywhere with probability of positive limsup must be realizable on a fixed positive image. The alphabet may grow.
 
+The [colour recovery draft](paper/COLOUR_RECOVERY.md) treats any fixed finite number of colours. It proposes a first moment proof that with high probability no nonconstant colouring can be recovered from the sets of successor colours. This gives a necessary condition on finite images and a [Boolean decision procedure](experiments/guarded_systems.py) for closed guarded systems of arbitrary modal depth. Lean verifies the merging characterization and the logical consequences, with the probability estimate explicit as a hypothesis.
+
 The [two-letter rule draft](paper/TWO_BIT_RULES.md) gives a proposed classification of all 65,536 Boolean rules on two letters and their two diamonds. It uses hand probability proofs and an exhaustive [boundary check](experiments/results/two_bit_rules.txt). Independent review of the asymptotic arguments is needed.
 
 The [research note](paper/ALMOST_SURE_FMP.md) and [Chinese introduction](docs/ALMOST_SURE_FMP_ZH.md) give a common criterion in both languages. Lean verifies the existence of finite counterframes validating the entire almost sure logic for basic formulas of depth at most two and for formulas using a single distinct local diamond operand with arbitrary universal modalities. The general question remains open here. A [separate hand proof](paper/MARKED_KERNEL_IMAGES.md) studies ten- and twelve-point images for the oscillating MODAL-KERNEL formula.
 
 The [independent-union draft](paper/INDEPENDENT_TESTS.md) gives a decision procedure and finite counterframes for any number of local tests when the formula requires their union to have no internal edges. Lean verifies the simultaneous copying criterion. The probabilistic proof is handwritten. The [one-letter, two-test reduction](paper/TWO_TEST_TABLES.md) and [completion draft](paper/TWO_TEST_COMPLETION.md) give a proposed decision procedure and a uniform 748-point counterframe bound in this fragment. The Lean proof assumes the probabilistic table principle. The hand estimates establishing that principle await independent review.
 
-The [many-letter draft](paper/COLOUR_CAPACITY.md) treats two test sets comparable by inclusion or distinguished by a hit from outside their union. It describes multiplicity constraints and gives a guarded decision procedure. The [general constructions](paper/ROW_CONSTRUCTIONS.md) and [two-letter draft](paper/TWO_BIT_RULES.md) reduce the unresolved exact supports from 514 to [148 up to exchange](experiments/results/two_test_after_rules.txt).
+The [many-letter draft](paper/COLOUR_CAPACITY.md) treats two test sets comparable by inclusion or distinguished by a hit from outside their union. It describes multiplicity constraints and gives a guarded decision procedure. The [general constructions](paper/ROW_CONSTRUCTIONS.md) and [two-letter draft](paper/TWO_BIT_RULES.md) reduce the unresolved exact supports from 514 to [148 up to exchange](experiments/results/two_test_after_rules.txt). The recovery argument leaves [146](experiments/results/two_test_after_recovery.txt).
 
 ```sh
+python experiments/verify_colour_recovery.py --replay
 python experiments/verify_row_reduction.py --replay
 python experiments/verify_colour_capacity.py --replay
 python experiments/verify_as_fmp.py --replay

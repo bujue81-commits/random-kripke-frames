@@ -54,3 +54,6 @@ import RandomKripke.DepthThreeReduction
 import RandomKripke.RootedRowReduction
 import RandomKripke.CapacityEquivalence
 import RandomKripke.LocalRuleReduction
+import RandomKripke.ColourRecovery
+import RandomKripke.DeterminedRules
+import RandomKripke.GuardedSystems
