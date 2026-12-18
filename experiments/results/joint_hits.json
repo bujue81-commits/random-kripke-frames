@@ -1,0 +1,18 @@
+{
+  "joint": {
+    "free": 28429,
+    "limited": 36,
+    "zero": 37068
+  },
+  "palette": {
+    "free": 4798,
+    "limited": 138,
+    "zero": 16772279
+  },
+  "patterns": {
+    "free": 40863,
+    "limited": 1038,
+    "zero": 930337839
+  },
+  "positive joint and patterns": 339
+}

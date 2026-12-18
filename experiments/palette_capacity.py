@@ -213,21 +213,28 @@ def table_witness(tests, formula, tables, disjoint=False):
     """Try a finite union of boxes of admissible positive row counts."""
     if not isinstance(tests, (list, tuple)) or len(tests) != 2:
         raise ValueError('Supply two test operands.')
-    p, q = map(parse, tests)
+    return guarded_witness(tests, formula, tables, key, disjoint)
+
+
+def guarded_witness(tests, formula, tables, describe, disjoint=False):
+    """The supplier of capacity boxes imposes the requested semantic guard."""
+    tests = tuple(map(parse, tests))
     a = parse(formula)
-    terms = set().union(*(subformulas(t) for t in (p, q, a)))
+    terms = set().union(*(subformulas(t) for t in (*tests, a)))
     atoms = sorted(t for t in terms if isinstance(t, str))
     boxes = sorted((t for t in terms if not isinstance(t, str) and t[0] == 'U'), key=repr)
-    cols = {p: 1, q: 2}
+    cols = {p: 1 << j for j, p in enumerate(tests)}
+    hits = [h for h in range(1 << len(tests))
+            if all(bool(h & cols[p]) == bool(h >> j & 1) for j, p in enumerate(tests))]
     if any(not isinstance(t, str) and t[0] == 'dia' and t[1] not in cols for t in terms):
         raise ValueError('An unlisted operand occurs under a diamond.')
     for bits in product((False, True), repeat=len(boxes)):
         guess = dict(zip(boxes, bits, strict=True))
         required = {b for b in boxes if not guess[b]} | {None}
-        choices = {r: {} for r in ALL}
+        choices = {}
         for vals in product((False, True), repeat=len(atoms)):
             val = dict(zip(atoms, vals, strict=True))
-            for h in range(4):
+            for h in hits:
                 def ev(t):
                     if isinstance(t, str):
                         return val[t]
@@ -241,8 +248,8 @@ def table_witness(tests, formula, tables, disjoint=False):
                     if op == 'and':
                         return ev(t[1]) and ev(t[2])
                     return ev(t[1]) or ev(t[2])
-                m = int(ev(p))+2*int(ev(q))
-                if (disjoint and m == 3) or (p == q and h not in (0, 3)):
+                m = sum(1 << j for j, p in enumerate(tests) if ev(p))
+                if disjoint and m == 3:
                     continue
                 flags = {b for b in boxes if not ev(b[1])}
                 if not flags <= required:
@@ -250,9 +257,9 @@ def table_witness(tests, formula, tables, disjoint=False):
                 if not ev(a):
                     flags.add(None)
                 # Only the set of outstanding witnesses matters within one row.
-                choices[m, h][frozenset(flags)] = ''.join(str(int(v)) for v in vals)
+                choices.setdefault((m, h), {})[frozenset(flags)] = ''.join(str(int(v)) for v in vals)
         for t, bounds in tables():
-            if any(not choices[r] for r in t):
+            if any(r not in choices for r in t):
                 continue
             opts = [list(combinations(choices[r], min(len(choices[r]), b)))
                     for r, b in bounds.items()]
@@ -268,7 +275,7 @@ def table_witness(tests, formula, tables, disjoint=False):
                 if not missing:
                     if disjoint:
                         assert capacity(Counter((m, h) for m, h, _ in rows)) == 'positive'
-                    return {'support': key(t), 'atoms': atoms, 'rows': rows}
+                    return {'support': describe(t), 'atoms': atoms, 'rows': rows}
     return None
 
 

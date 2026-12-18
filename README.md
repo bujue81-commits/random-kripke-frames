@@ -4,6 +4,8 @@ This branch studies surjective bounded-morphic images of random labelled Kripke 
 
 ## Finite model property of the almost sure logic
 
+The [three-pattern and simultaneous-hit draft](paper/JOINT_HITS.md) gives two extensions to arbitrarily many tests. [Lean](RandomKripke/ThreePatterns.lean) reduces assignments with at most three distinct memberships to two disjoint predicates. Separately, if every point hits all nonempty tests or none, a linear program gives a proposed criterion for arbitrary demands. For the row with no membership and no hits, the smallest number of nonempty tests giving a positive finite bound of $t$ is $2^t+1$ under this restriction. This last result is a hand proof. See the [finite audit and guarded solver](experiments/joint_hits.py).
+
 The [two-test draft](paper/PAIR_CAPACITY.md) now covers arbitrary overlap, arbitrarily many letters and universal modalities. It proposes a finite counterframe theorem and [decision procedure](experiments/pair_capacity.py) for formulas with at most two distinct local diamond operands. Of the 65,535 nonempty exact supports, six have two incomparable sets of bounds. [Lean](RandomKripke/TestFragment.lean) proves that for every fixed test count the fragment's FMP is equivalent both to its atomic-test version and to the corresponding coloured transfer principle. The two-test probability argument is a hand proof awaiting independent review.
 
 [Lean reduces the unrestricted problem](paper/DEPTH_THREE_REDUCTION.md) to basic formulas of depth exactly three of the form $\neg\Box\Box g$, where $g$ is a Boolean combination of atoms and diamonds of atoms. Equivalently, each such local rule realizable everywhere with probability of positive limsup must be realizable on a fixed positive image. The alphabet may grow.
@@ -21,6 +23,7 @@ The [independent-union draft](paper/INDEPENDENT_TESTS.md) gives a decision proce
 The [many-letter draft](paper/COLOUR_CAPACITY.md) treats two test sets comparable by inclusion or distinguished by a hit from outside their union. It describes multiplicity constraints and gives a guarded decision procedure. The [general constructions](paper/ROW_CONSTRUCTIONS.md) and [two-letter draft](paper/TWO_BIT_RULES.md) reduce the unresolved exact supports from 514 to [148 up to exchange](experiments/results/two_test_after_rules.txt). The recovery argument reduced this to [146](experiments/results/two_test_after_recovery.txt), and the disjoint-test stage left [43](experiments/results/two_test_after_palette.txt) with overlap. The [final list](experiments/results/pair_capacity.txt) records their proposed bounds.
 
 ```sh
+python experiments/verify_joint_hits.py --replay
 python experiments/verify_pair_capacity.py --replay
 python experiments/verify_palette_capacity.py --replay
 python experiments/verify_colour_recovery.py --replay
