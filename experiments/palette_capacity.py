@@ -206,6 +206,11 @@ def disjoint_tables():
 
 def disjoint_witness(tests, formula):
     """Find failure under U(not(p and q)), or return None for validity."""
+    return table_witness(tests, formula, disjoint_tables, disjoint=True)
+
+
+def table_witness(tests, formula, tables, disjoint=False):
+    """Try a finite union of boxes of admissible positive row counts."""
     if not isinstance(tests, (list, tuple)) or len(tests) != 2:
         raise ValueError('Supply two test operands.')
     p, q = map(parse, tests)
@@ -219,7 +224,7 @@ def disjoint_witness(tests, formula):
     for bits in product((False, True), repeat=len(boxes)):
         guess = dict(zip(boxes, bits, strict=True))
         required = {b for b in boxes if not guess[b]} | {None}
-        choices = {r: {} for r in ALL[:12]}
+        choices = {r: {} for r in ALL}
         for vals in product((False, True), repeat=len(atoms)):
             val = dict(zip(atoms, vals, strict=True))
             for h in range(4):
@@ -237,7 +242,7 @@ def disjoint_witness(tests, formula):
                         return ev(t[1]) and ev(t[2])
                     return ev(t[1]) or ev(t[2])
                 m = int(ev(p))+2*int(ev(q))
-                if m == 3 or (p == q and h):
+                if (disjoint and m == 3) or (p == q and h not in (0, 3)):
                     continue
                 flags = {b for b in boxes if not ev(b[1])}
                 if not flags <= required:
@@ -246,7 +251,7 @@ def disjoint_witness(tests, formula):
                     flags.add(None)
                 # Only the set of outstanding witnesses matters within one row.
                 choices[m, h][frozenset(flags)] = ''.join(str(int(v)) for v in vals)
-        for t, bounds in disjoint_tables():
+        for t, bounds in tables():
             if any(not choices[r] for r in t):
                 continue
             opts = [list(combinations(choices[r], min(len(choices[r]), b)))
@@ -261,7 +266,8 @@ def disjoint_witness(tests, formula):
                             rows.append([*r, choices[r][flags]])
                             missing -= flags
                 if not missing:
-                    assert capacity(Counter((m, h) for m, h, _ in rows)) == 'positive'
+                    if disjoint:
+                        assert capacity(Counter((m, h) for m, h, _ in rows)) == 'positive'
                     return {'support': key(t), 'atoms': atoms, 'rows': rows}
     return None
 

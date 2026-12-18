@@ -60,7 +60,9 @@ theorem pattern_transfer {l : List Formula}
   have yes : holds S W (describeBits l p) v := Classical.byContradiction t
   exact ⟨v,fun a ha => (eq a ha).symm.trans (describe_iff.mp yes a ha)⟩
 
-theorem simultaneous_observations (crit : fixedImageCriterion) (l : List Formula) :
+theorem observations_from_patterns (l : List Formula)
+    (crit : ∀ p, ¬ fairFormula (neg (describeBits l p)) →
+      ∃ (m : Nat) (S : Fin m → Fin m → Prop), positiveImage S ∧ ¬ valid S (neg (describeBits l p))) :
     fairLimit (fun _ R => ∀ V x, ∃ (k : Nat) (D : Fin k → Fin k → Prop)
       (U : Nat → Fin k → Prop) (z : Fin k), positiveImage D ∧ observeSame l R V x D U z) := by
   let rule := fun p : Formula → Prop => neg (describeBits l p)
@@ -79,11 +81,16 @@ theorem simultaneous_observations (crit : fixedImageCriterion) (l : List Formula
   intro n G ok A w
   obtain ⟨p,hp,eq⟩ := bit_choices_cover l (fun a => holds G A a w)
   have bad : ¬ fairFormula (rule p) := fun e => ok p hp e A w (describe_iff.mpr eq)
-  obtain ⟨k,D,pos,no⟩ := crit _ bad
+  obtain ⟨k,D,pos,no⟩ := crit p bad
   obtain ⟨U,h⟩ := Classical.not_forall.mp no
   obtain ⟨z,hz⟩ := Classical.not_forall.mp h
   have yes : holds D U (describeBits l p) z := Classical.byContradiction hz
   exact ⟨k,D,U,z,pos,fun a ha => (eq a ha).symm.trans (describe_iff.mp yes a ha)⟩
+
+theorem simultaneous_observations (crit : fixedImageCriterion) (l : List Formula) :
+    fairLimit (fun _ R => ∀ V x, ∃ (k : Nat) (D : Fin k → Fin k → Prop)
+      (U : Nat → Fin k → Prop) (z : Fin k), positiveImage D ∧ observeSame l R V x D U z) := by
+  exact observations_from_patterns l (fun _ => crit _)
 
 theorem full_rows_of_fmp (crit : fixedImageCriterion) (exactSet : Bool) :
     rowProperty exactSet := by
