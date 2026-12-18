@@ -62,3 +62,6 @@ import RandomKripke.TestFragment
 import RandomKripke.ThreePatterns
 import RandomKripke.ThreeLevels
 import RandomKripke.PhaseSeparation
+import RandomKripke.CraigDepth
+import RandomKripke.ShallowInterpolation
+import RandomKripke.MultiplicityBridge

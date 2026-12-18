@@ -4,6 +4,8 @@
 
 This is a separate proof of the separation sought in [the earlier draft](DISJOINT_WINDOWS.md). It uses neither its rate computation nor the three-level classification. The probabilistic proof is handwritten. The lower depth bound is an unconditional [Lean theorem](../RandomKripke/PhaseSeparation.lean).
 
+For a depth-two Craig interpolation counterexample independent of these probability estimates, see [the Lean-verified interpolation argument](CRAIG_DEPTH.md). The depth-three result here concerns disjoint alphabets.
+
 ## 1. Results
 
 For every positive odd integer $a$ we construct a formula $\theta_a$. Give different indices disjoint alphabets. The proposed results are the following.

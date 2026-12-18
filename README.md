@@ -2,6 +2,12 @@
 
 This branch studies surjective bounded-morphic images of random labelled Kripke frames. Its scope includes the fair-model classification of central targets through five vertices and selected Lean formalizations.
 
+## Craig interpolation in the almost sure logic
+
+**[Lean proves failure of Craig interpolation](RandomKripke/CraigDepth.lean)** for both the basic and universal languages. The two basic sides have depth two, use only three letters in total and share exactly one. An 18-point frame rules out every interpolant, including those using a universal modality. [The matching lower bound](RandomKripke/ShallowInterpolation.lean) proves that with a common letter and both basic sides of depth at most two, interpolation holds if either side has depth at most one. These results are independent of the handwritten probability classifications.
+
+See [the proof and verification guide](paper/CRAIG_DEPTH.md), [Chinese explanation](docs/ALMOST_SURE_FMP_ZH.md) and [finite certificates](experiments/results/craig_depth.json). Run `python experiments/verify_craig_depth.py --replay`. A separate [depth one versus three example](RandomKripke/MultiplicityBridge.lean) has two explicit probability hypotheses.
+
 ## Finite model property of the almost sure logic
 
 The [odd-index construction](paper/PHASE_SEPARATION.md) gives a separate proposed proof with two letters per side. It yields an infinite family of pairwise incompatible requirements and explicit finite counterframes beginning at 5 and 50 vertices. [Lean](RandomKripke/PhaseSeparation.lean) proves unconditionally that disjoint-variable disjunctions cannot witness failure of Halldén completeness at basic modal depth two or less. The matching depth-three construction and its probability limits are hand proofs awaiting independent review. See the [formula and frame generator](experiments/phase_separation.py).
