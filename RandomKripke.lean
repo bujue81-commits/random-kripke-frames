@@ -60,3 +60,4 @@ import RandomKripke.GuardedSystems
 import RandomKripke.PaletteReduction
 import RandomKripke.TestFragment
 import RandomKripke.ThreePatterns
+import RandomKripke.ThreeLevels

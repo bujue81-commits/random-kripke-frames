@@ -1,0 +1,11 @@
+{
+  "three tests": {
+    "zero": 9414,
+    "free": 3378,
+    "limited": 24
+  },
+  "limited": {
+    "single omission": 6,
+    "rate": 18
+  }
+}
