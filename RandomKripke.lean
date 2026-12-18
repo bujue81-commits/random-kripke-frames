@@ -61,3 +61,4 @@ import RandomKripke.PaletteReduction
 import RandomKripke.TestFragment
 import RandomKripke.ThreePatterns
 import RandomKripke.ThreeLevels
+import RandomKripke.PhaseSeparation

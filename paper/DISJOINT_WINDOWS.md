@@ -1,5 +1,7 @@
 # Two disjoint sets of variables and failure of interpolation
 
+For a shorter independent route, see [the odd-index construction](PHASE_SEPARATION.md). It uses two letters per side, proves a sharp depth bound for disjoint-variable separation and avoids the estimates for nested hit sets.
+
 **Research draft.** We use the uniform distribution on all binary relations on $[n]$, including loops. Let $L$ consist of the formulas whose probability of **frame validity** tends to one. Use either the basic modal language or its extension with the universal modality $U$. The following proposed result concerns each of these two logics themselves. It does not assume that either has the finite model property.
 
 **Claim.** There are formulas $\alpha,\beta$ with disjoint propositional variables such that
