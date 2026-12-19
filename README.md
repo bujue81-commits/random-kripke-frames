@@ -1,5 +1,7 @@
 # Random Kripke Frames
 
+[新账号交接与复现指南 · ML_as](docs/ML_AS_HANDOFF_ZH.md)
+
 This branch studies surjective bounded-morphic images of random labelled Kripke frames. Its scope includes the fair-model classification of central targets through five vertices and selected Lean formalizations.
 
 ## Craig interpolation in the almost sure logic
