@@ -1,6 +1,6 @@
 # Craig interpolation fails at depth two in the almost sure modal logic
 
-**The main result is unconditional in Lean.** The examples in Sections 1–4 use no assumptions from the handwritten probability classifications. Section 5 gives an additional asymmetric example with two separate probability inputs. The unrestricted finite model property remains open here.
+**Both counterexamples and the depth lower bounds are unconditional in Lean.** Section 5 proves the asymmetric case directly by counting missing singleton traces. The unrestricted finite model property remains open here.
 
 ## 1. Statement
 
@@ -15,7 +15,7 @@ Use [Craig interpolation for implications](https://wwwhomes.uni-bielefeld.de/mkr
 | $0,d$ for any $d$ | A propositional interpolant exists | Lean |
 | $1,1$ or $1,2$ | An interpolant of depth at most one exists | Lean |
 | $2,2$ | There is a failure with three letters in total | Lean |
-| $1,3$ | There is also an asymmetric failure | Lean reduction and hand probability proofs |
+| $1,3$ | There is also an asymmetric failure | Lean |
 
 The positive rows do not require any bound on the number of letters. The depth-zero row allows $U$ on the unrestricted side as well. Depth throughout this table means ordinary basic modal depth. We do not extend the basic depth convention to global operators of zero cost.
 
@@ -86,7 +86,7 @@ This contradicts validity of $A\to B$ on centred frames. When the depth-one side
 
 ## 5. Another minimal pair of depths, one and three
 
-**Status.** The logical reduction and finite maps are formalized in [`MultiplicityBridge.lean`](../RandomKripke/MultiplicityBridge.lean). The two probability inputs in this section have handwritten proofs. None of the main depth-two results relies on them.
+The theorem `asymmetric_craig` in [AsymmetricCraig.lean](../RandomKripke/AsymmetricCraig.lean) includes syntax, validity and noninterpolation in one statement.
 
 Put
 $$
@@ -99,25 +99,80 @@ $$
 $$
 Here $C$ requires two different $p$ successors. On the two-step event, failure of $D$ anywhere means $H$ holds everywhere. The active set $S$ of points carrying $p$ or $r$ then has no internal edge, and no row meets $S$ in a singleton carrying $p$. Indeed a row hitting $p$ has to hit a different point carrying $r$ and not $p$.
 
-**First probability input.** With high probability for every independent $S$ at most one of its points is missing as a singleton trace on $S$. For $s=|S|\ge2$, choose two points of $S$ and forbid their two singleton words outside $S$. Put $\lambda=n2^{-s}$. A union bound gives
+### Validity of the implication
+
+For a set $S$ call $x\in S$ missing if no source $z$ has $R(z)\cap S=\{x\}$. With high probability every independent set has at most one missing member ([TwoTraceLimit](../RandomKripke/TwoTraceLimit.lean), `fair_two_trace`). Indeed, for $2\le k\le n$, fix a $k$-set and two members. On these columns the $k$ internal rows are zero and each outside row avoids two words. Summing over sets and ordered pairs bounds the failure probability at size $k$ by
 $$
- \binom ns \binom s2 2^{-s^2}(1-2^{1-s})^{n-s}
-     \le C_0 s^2\frac{\lambda^s e^{-2\lambda}}{s!}
-     \le C_0 s^2 2^{-s}.
+ k^2\binom nk \frac{(2^k-2)^{n-k}}{(2^k)^n}
+ = k^2 2^{-k}\Pr(\operatorname{Bin}(n,2^{1-k})=k)
+ \le k^2 2^{-k}.
 $$
-The last inequality uses a Poisson point mass of mean $2\lambda$. The constant absorbs $e^{s2^{1-s}}$. For fixed $s$ the middle expression tends to zero. Dominated convergence proves the input, called `twoTraceProperty` in Lean. Together with two-step reachability it proves $C\to D\in L$ via `mark_valid`. This argument concerns frame validity and permits the assignment to be chosen from the sample.
+The summable tail is uniform in $n$. For each fixed cutoff the extension property supplies every singleton trace on every smaller set with high probability. Lean uses the exact integer [row counts](../RandomKripke/TwoTraceCount.lean) and a telescoping tail bound. If $C$ holds and $D$ fails on a two-step frame, the two distinct $p$ successors would both be missing in the independent active set. This proves $C\to D\in L$.
 
-**Second probability input.** The five-point frame $T_1$ from [the odd-index construction, Section 7](PHASE_SEPARATION.md#7-explicit-finite-counterframes) is a positive image. For this application only the case $a=1$ along the high-probability subsequence is needed. Its rows, in order $0,\ldots,4$, are
+### The exact criterion for an interpolant
 
-| Point | Successors |
-|---|---|
-| 0, 1, 2 | 1, 3, 4 |
-| 3 | 0, 1, 3, 4 |
-| 4 | 0, 1, 2, 3, 4 |
+[SingletonInterpolation](../RandomKripke/SingletonInterpolation.lean) proves that an interpolant exists **if and only if** with high probability every independent set has *no* missing member. For sufficiency use $I=\Diamond p$. The same argument as above now needs only one $p$ successor.
 
-On this frame set $p=\{2\}$ and $r=\{0\}$. The rule $H$ holds everywhere, so $D$ fails at point 4. On the 18-point frame of Section 3 set $p=\{u,v\}$ and $q=\{u\}$. Then $C$ holds at any new point with both old points as successors.
+Conversely, suppose $I$ is an interpolant. On the 18-point frame of Section 3 assign $p=\{u,v\}$ and $q=\{u\}$. At a new point seeing both old points, $C$ holds, hence so does $I$. After forgetting $q$ the model maps onto three states. State 2 carries $p$, state 1 sees $p$, and state 0 does neither. Every state sees 0 and 1, and just state 1 sees 2. The designated point maps to 1.
 
-Both pointed models agree on every formula in $p$, even with $U$. The common quotient has three states $0,1,2$. Only state 2 carries $p$. Every state sees 0 and 1, and only state 1 sees 2. Map a $p$ point to 2, any point seeing $p$ to 1 and the remaining points to 0. These rules do not conflict in either model. The maps are surjective bounded morphisms and both distinguished points map to 1. The first model on $T_1$ validates all of $L$ by the second probability input. The profile frame does so by `profile_valid`. Thus no interpolant exists, formalized as `copies_no_interpolant` given positivity of the five-point image.
+Now consider any sample with the two-point extension property and validating $I\to D$. Suppose $x$ is missing in an independent $S$. Assign $p=\{x\}$ and $r=S\setminus\{x\}$. The rule $H$ holds everywhere, so $D$ fails everywhere. Map $x$ to 2, points seeing $x$ to 1, and the rest to 0. The loop at $x$ is absent. From each $z$ the extension property supplies a fresh successor seeing $x$ and one missing $x$, by prescribing edges on $\{z,x\}$. This gives a surjective bounded morphism to the same three-state model. Thus $I$ holds at points mapped to 1, contradicting $I\to D$. Both properties imposed on the sample hold with high probability. This proves necessity even for $I$ containing the universal modality.
+
+### A missing member recurs
+
+Take $k=2m>0$, $8k^4\le 2^m$ and $n=k2^k$. These sizes are unbounded. Write $Y$ for the number of pairs $(S,x)$ with $|S|=k$, $S$ independent and $x$ missing in $S$. We prove
+$$
+ \mathbb E Y\ge 1/4,\qquad \mathbb E Y^2\le 16(\mathbb E Y)^2.
+$$
+Hence $\Pr(Y>0)\ge 1/16$ by Cauchy–Schwarz. The criterion rules out every interpolant. The proof needs no assertion about the limiting distribution of $Y$.
+
+Put $q=2^k$, $r_0=q-1$, $L_k=k\binom nk$, and let $P=r_0^{n-k}/q^n$ denote the success probability of one pair. By [SingletonMean](../RandomKripke/SingletonMean.lean),
+$$
+ \mathbb E Y=L_kP=k\Pr(\operatorname{Bin}(n,1/q)=k).
+$$
+The binomial has mean and mode $k$. At least half its mass lies below $2k$ by Markov's inequality. Bounding these $2k$ terms by the modal mass gives the first inequality.
+
+Fix one placement $(S,x)$ and write $J$ for the joint success probability with a second placement $(T,y)$. Set $j=|S\cap T|$, $d=k-j$, $h=2^d$ and $t=n-k-d$. There are $B_j=\binom{k}{j}\binom{n-k}{d}$ choices for $T$. On the union of the columns there are $qh$ words per row. A shared source has only the zero word. Each of the $2d$ exclusive sources has at most $h$ choices. In each outside row the two forbidden cylinders have $h$ words each, with intersection of size at most one. Thus, with $O=qh-2h+1$,
+$$
+ J\le h^{2d}O^t/(qh)^n,\qquad
+ h^j r_0^d(hr_0)^t J\le O^t P.
+$$
+See [SingletonOverlap](../RandomKripke/SingletonOverlap.lean) and [SingletonRatios](../RandomKripke/SingletonRatios.lean).
+
+* **Small intersections, $j\le m$.** We have $q^{2d}\le 2r_0^{2d}$ and $(qO)^t\le 2(hr_0^2)^t$. Both follow from $(b+c)^a\le2b^a$ for $2ac\le b$, using $qO\le hr_0^2+q$, $t\le kq$, $h\ge 8k$ and $q\le2r_0$ for the second. Therefore $J\le4(2^j)^jP^2$. For $j>0$, $k B_j(2^j)^j\le\binom nk$ by the adjacent binomial ratios and $k^3 2^j\le n-k$. The sum over all $T,y$ at this $j$ is at most $4L_kP^2/k$. At $j=0$ the bound is $4L_kP^2$.
+* **Large proper intersections, $m<j<k$.** Dropping exterior tests gives $J\le P/(2^j r_0)^d$. The size condition gives $k^2B_j\le k^2(k(n-k))^d\le(2^j r_0)^d$. The sum at this $j$ is at most $P/k\le4L_kP^2/k$.
+* **Same set, $j=k$.** The identical mark contributes $P$. For a different mark the exact probability is $(q-2)^{n-k}/q^n$. Since $n-k=kr_0$, the sum over these other marks is at most $P$ by $(a+1)b^a\le(b+1)^{a+1}$ with $a=n-k$, $b=q-2$. Thus the class contributes at most $2P\le8L_kP^2$.
+
+The [class enumeration](../RandomKripke/SingletonClasses.lean), [size inequalities](../RandomKripke/SingletonSizes.lean) and [summation](../RandomKripke/SingletonSecond.lean) give at most $16L_kP^2$ for the fixed placement. Summing over the $L_k$ first placements proves the second inequality. [AsymmetricCraig](../RandomKripke/AsymmetricCraig.lean) combines these bounds, the recurrence event, the exact interpolation criterion and the validity theorem.
+
+### Completing a five-point image
+
+The [original reduction](../RandomKripke/MultiplicityBridge.lean) gives a second proof of noninterpolation if the frame $T_1$ from [the odd-index construction](PHASE_SEPARATION.md#7-explicit-finite-counterframes) is a positive image. We now prove that hypothesis in [MarkFivePositive](../RandomKripke/MarkFivePositive.lean). For arbitrarily large $n$ the probability of a surjective bounded morphism onto this fixed frame is at least $1/2048$. This suffices for validity of the whole almost sure theory on it. The stronger statements about subsequential limits in the odd-index construction remain separate.
+
+Choose positive integers $c,m$ in addition to the conditions of the moment proof, with
+$$
+ 4(8c)^2+8c\le k,\qquad 8k\le 2^c.
+$$
+For instance take $m=512c^2$, $k=2m$ for sufficiently large $c$. The proof of existence uses only integer polynomial and exponential inequalities.
+
+Fix a placement $(S,x)$ **before** sampling. Given its success, let $E$ consist of the points outside $S$ whose rows are blank on $S$. Call the placement ready if every source sees $E$. On the three-point extension event every ready placement yields the following quotient.
+
+| State | Fibre | Successors |
+|---|---|---|
+| 0 | $S\setminus\{x\}$ | 1, 3, 4 |
+| 1 | $E$ | 1, 3, 4 |
+| 2 | $\{x\}$ | 1, 3, 4 |
+| 3 | Sources hitting the core $S\setminus\{x\}$ but missing $x$ | 0, 1, 3, 4 |
+| 4 | Sources hitting $x$ | 0, 1, 2, 3, 4 |
+
+Indeed every row seeing $x$ hits the core too. Fix any core member $y$. For each $z$ prescribe a fresh successor of $z$ that sees $y$ and either sees or misses $x$, using the set $\{z,x,y\}$ with duplicates removed. This supplies states 3 and 4 to every source. Readiness supplies state 1. All remaining requirements follow from the definitions of the fibres, including their nonemptiness. See [CompletionMap](../RandomKripke/CompletionMap.lean).
+
+Conditioned on success, each exterior row independently admits $q-1$ equally likely words, one blank. Thus $|E|$ has law $\operatorname{Bin}(N,1/(q-1))$ for $N=n-k=k(q-1)$. Its mean is exactly $k$. Write $B_i$ for its point probabilities and $b=q-2$. The adjacent ratio $(i+1)b B_{i+1}=(N-i)B_i$ gives $B_{k-1-i}\le B_{k+i}$ for $0\le i<k$. The first comparison uses the mode. The induction step uses
+$$
+ (k-i)(k+i)b^2\le (kb+i+1)(kb-i+1).
+$$
+Consequently at most half the mass is below $k$. The binomial bound in [MissedBinomial](../RandomKripke/MissedBinomial.lean) with block size $8c$ gives $8c B_k\le2$. Since $k$ is a mode, the next $c$ terms starting at $k$ cost at most $1/4$. This leaves probability at least $1/4$ for $|E|\ge k+c$ ([CompletionTail](../RandomKripke/CompletionTail.lean)).
+
+Once $E$ is fixed, all columns in $E$ remain fresh. For $|E|\ge k+c$ the probability of some row missing $E$ is at most $n2^{-k-c}\le1/8$. Hence each placement has ready probability at least $P/8$. The Lean proof [counts each split](../RandomKripke/CompletionCount.lean) and [sums failure bounds](../RandomKripke/CompletionMean.lean) without division. For $Z$ the number of ready placements, $\mathbb E Z\ge\mathbb E Y/8$ and $\mathbb E Z^2\le\mathbb E Y^2$. Cauchy–Schwarz gives $\Pr(Z>0)\ge 1/1024$. Removing failures of the three-point extension event costs less than $1/2048$ for sufficiently large $n$. This argument never conditions on a successful placement selected after inspecting the sample.
 
 This last example shows why the mixed upper bound in Section 4 stops at depth two on the other side. It also rules out a uniform consequence of $C$ obtained by forgetting $q$, in the following sense. No formula $I(p)$ with $C\to I\in L$ can imply every consequence of $C$ that omits $q$ and may mention other fresh letters. The particular consequence $D(p,r)$ already blocks this. Contraposition gives the reversed pair of depths.
 
@@ -129,6 +184,9 @@ The full replay uses Lean 4.36.0 and Python 3.11 or newer. Run from the reposito
 python experiments/verify_craig_depth.py --replay
 python experiments/craig_depth.py
 python experiments/craig_depth.py --certificate
+python experiments/two_trace_weight.py
 ```
 
 The [replay driver](../experiments/verify_craig_depth.py) checks theorem types, proof dependencies and fresh kernel replay. The [finite checker](../experiments/craig_depth.py) reconstructs both pairs, four projections, and the valuations and points witnessing truth of the antecedent and failure of the consequent. It compares the implication from Section 2 with the four-successor condition on all 512 three-point relations, of which 272 validate the implication. Its [JSON certificate](../experiments/results/craig_depth.json) uses zero-based indices and adjacency lists. Basic boxes and Boolean abbreviations are expanded into prefix syntax. In the asymmetric example the checker simplifies double negations. The finite comparisons are independent checks of the examples. The depth-two theorem and the depth lower bound are kernel-checked for all formulas in their stated domains.
+
+The [trace audit](../experiments/two_trace_weight.py) compares both placement moments and the ready counts with exhaustive enumeration through order four. It also computes exact moments for four larger samples outside the sufficient size condition. These finite tests are independent of the Lean proof.

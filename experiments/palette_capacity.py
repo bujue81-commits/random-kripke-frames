@@ -216,8 +216,8 @@ def table_witness(tests, formula, tables, disjoint=False):
     return guarded_witness(tests, formula, tables, key, disjoint)
 
 
-def guarded_witness(tests, formula, tables, describe, disjoint=False):
-    """The supplier of capacity boxes imposes the requested semantic guard."""
+def guarded_witness(tests, formula, tables, describe, disjoint=False, *, filter_rows=False):
+    """The table supplier may optionally use locally consistent rows for pruning."""
     tests = tuple(map(parse, tests))
     a = parse(formula)
     terms = set().union(*(subformulas(t) for t in (*tests, a)))
@@ -258,7 +258,8 @@ def guarded_witness(tests, formula, tables, describe, disjoint=False):
                     flags.add(None)
                 # Only the set of outstanding witnesses matters within one row.
                 choices.setdefault((m, h), {})[frozenset(flags)] = ''.join(str(int(v)) for v in vals)
-        for t, bounds in tables():
+        candidates = tables(choices.keys()) if filter_rows else tables()
+        for t, bounds in candidates:
             if any(r not in choices for r in t):
                 continue
             opts = [list(combinations(choices[r], min(len(choices[r]), b)))

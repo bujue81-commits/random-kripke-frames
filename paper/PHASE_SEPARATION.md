@@ -2,7 +2,7 @@
 
 **Research draft for independent review.** Choose all $n^2$ bits of a binary relation on $[n]$ independently and fairly, including loops. In either the basic modal language or the language with the universal modality $U$, write $L$ for the formulas whose probability of frame validity tends to one. A valuation may depend on the entire relation. In this note a formula is *realizable* if it holds somewhere under some valuation.
 
-This is a separate proof of the separation sought in [the earlier draft](DISJOINT_WINDOWS.md). It uses neither its rate computation nor the three-level classification. The probabilistic proof is handwritten. The lower depth bound is an unconditional [Lean theorem](../RandomKripke/PhaseSeparation.lean).
+This is a separate proof of the separation sought in [the earlier draft](DISJOINT_WINDOWS.md). It uses neither its rate computation nor the three-level classification. The general probabilistic proof is handwritten. For $a=1$, a separate [Lean proof](../RandomKripke/MarkFivePositive.lean) establishes a positive upper limit for the five-point image probability. See the [integer moment and completion argument](CRAIG_DEPTH.md#completing-a-five-point-image). The lower depth bound is an unconditional [Lean theorem](../RandomKripke/PhaseSeparation.lean).
 
 For a depth-two Craig interpolation counterexample independent of these probability estimates, see [the Lean-verified interpolation argument](CRAIG_DEPTH.md). The depth-three result here concerns disjoint alphabets.
 

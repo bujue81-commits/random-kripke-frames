@@ -6,7 +6,7 @@ from verify_characteristic_gap import dependencies
 from verify_missing_edges import ROOT, check_lean
 from verify_phase_separation import CLAIMS as EARLIER
 
-MODULES = dependencies("RandomKripke.MultiplicityBridge")
+MODULES = dependencies("RandomKripke.MarkFivePositive")
 CLAIMS = EARLIER + """
 example (u : Bool) : ¬ craigProperty u := no_craig_property u
 example : fairFormula (craigArrow craigLeft craigRight) :=
@@ -34,6 +34,25 @@ example {a b : Formula} (bb : inFragment false b)
     (h : fairFormula (craigArrow a b)) :
     ∃ i, inFragment false i ∧ localDepth i ≤ 0 ∧ interpolates a b i :=
   zero_consequent_craig bb db common h
+example : fairLimit (fun _ R => twoTraceProperty R) := fair_two_trace
+example : fairFormula (craigArrow twoCopies markConclusion) := mark_valid_unconditional
+example : (∃ i, interpolates twoCopies markConclusion i) ↔
+    fairLimit (fun _ R => allSingletons R) := singleton_interpolation_iff
+example (n k m : Nat) (h : TraceScale n k m) :
+    wordCount n ≤ 16 * fairFailures (fun _ R => allSingletons R) n := trace_recurrence h
+example : ¬ fairLimit (fun _ R => allSingletons R) := not_fair_all_singletons
+example : ¬ ∃ i, interpolates twoCopies markConclusion i :=
+  copies_no_interpolant_unconditional
+example : inFragment false twoCopies ∧ inFragment false markConclusion ∧
+    localDepth twoCopies = 1 ∧ localDepth markConclusion = 3 ∧
+    (∀ i, sharedLetter twoCopies markConclusion i ↔ i = 0) ∧
+    fairFormula (craigArrow twoCopies markConclusion) ∧
+    ¬ ∃ i, interpolates twoCopies markConclusion i := asymmetric_craig
+example (N : Nat) : ∃ n ≥ N, wordCount n ≤ 2048 * eventCount
+    (fun w => ∃ f, mapsOnto (fairRows n w) markFive f) := mark_five_recurrence N
+example : positiveImage markFive := mark_five_positive
+example : validatesTheory markFive fairFormula := mark_five_theory
+example : ¬ ∃ i, interpolates twoCopies markConclusion i := copies_via_mark_five
 example (trace : fairLimit (fun _ R => twoTraceProperty R)) :
     fairFormula (craigArrow twoCopies markConclusion) := mark_valid trace
 example (pos : positiveImage markFive) : ¬ ∃ i, interpolates twoCopies markConclusion i :=
@@ -48,6 +67,6 @@ if __name__ == '__main__':
     for name in ('test_assignments_audit', 'two_test_decision', 'colour_capacity',
                  'row_sieve', 'local_rules', 'colour_recovery', 'guarded_systems',
                  'palette_capacity', 'pair_capacity', 'joint_hits', 'three_levels',
-                 'phase_separation', 'craig_depth'):
+                 'phase_separation', 'craig_depth', 'two_trace_weight'):
         subprocess.run([sys.executable, str(ROOT / 'experiments' / (name + '.py'))],
                        cwd=ROOT, check=True)
