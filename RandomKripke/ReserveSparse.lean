@@ -23,17 +23,23 @@ theorem choices_power_lower {t j q : Nat} (room : j*q ≤ t) :
 
 /-- At scale n = k 2^k this bounds twice the expected number of qualified
 rows among n independent trials from below by k 2^(2q). -/
-theorem reserve_sparse_supply {h q k t j : Nat} (hq : q = 2^h) (hk : k = q*q)
-    (lo : k ≤ t) (hi : t ≤ k+2*q) (small : j ≤ q) (many : 4*q ≤ h*j) :
-    k * 2^(2*q) * 2^t ≤ k * 2^k * subChoices t j := by
-  have f : 2^(h*j) ≤ subChoices t j := by
+theorem reserve_pool_supply {h q k t j u : Nat} (hq : q = 2^h)
+    (hi : t ≤ k+2*q) (room : j*q ≤ u) (many : 4*q ≤ h*j) :
+    k * 2^(2*q) * 2^t ≤ k * 2^k * subChoices u j := by
+  have f : 2^(h*j) ≤ subChoices u j := by
     rw [Nat.pow_mul,← hq]
-    exact choices_power_lower (Nat.le_trans (Nat.mul_le_mul_right _ small) (hk ▸ lo : q*q ≤ t))
+    exact choices_power_lower room
   rw [Nat.mul_assoc,← Nat.pow_add,Nat.mul_assoc]
   apply Nat.mul_le_mul_left
   apply Nat.le_trans _ (Nat.mul_le_mul_left (2^k) f)
   rw [← Nat.pow_add]
   exact Nat.pow_le_pow_right (by decide) (by omega)
+
+theorem reserve_sparse_supply {h q k t j : Nat} (hq : q = 2^h) (hk : k = q*q)
+    (lo : k ≤ t) (hi : t ≤ k+2*q) (small : j ≤ q) (many : 4*q ≤ h*j) :
+    k * 2^(2*q) * 2^t ≤ k * 2^k * subChoices t j := by
+  exact reserve_pool_supply hq hi
+    (Nat.le_trans (Nat.mul_le_mul_right _ small) (hk ▸ lo : q*q ≤ t)) many
 
 /-- A block of m independent words with a good and c bad choices per word.
 If its mean number of successes is at least B, the fraction with none is
@@ -65,17 +71,18 @@ theorem reserve_collision_weight (t j : Nat) :
     (t+1)*((t+1)*subChoices t j ^ 2) = (j+1)^2*subChoices (t+1) (j+1)^2 := by
   rw [← Nat.mul_pow,choices_shift, Nat.mul_pow, Nat.pow_two (t+1),Nat.mul_assoc]
 
-theorem reserve_sparse_block {h q k t j r m B : Nat} (hq : q = 2^h) (hk : k = q*q)
-    (lo : k ≤ t) (hi : t ≤ k+2*q) (small : j ≤ q) (many : 4*q ≤ h*j)
+/-- Require all j hits to be inside a prescribed pool of u out of t positions. -/
+theorem reserve_pool_block {h q k t j u r m B : Nat} (hq : q = 2^h) (hk : k = q*q)
+    (pool : u ≤ t) (hi : t ≤ k+2*q) (room : j*q ≤ u) (many : 4*q ≤ h*j)
     (block : k*2^k ≤ r*m) (goal : 2*r*B ≤ k*2^(2*q)) :
-    (B+1)*(2^(t+1)-subChoices t j)^m ≤ (2^(t+1))^m := by
-  let a := subChoices t j
+    (B+1)*(2^(t+1)-subChoices u j)^m ≤ (2^(t+1))^m := by
+  let a := subChoices u j
   let c := 2^(t+1)-a
   have total : a+c = 2^(t+1) := by
     apply Nat.add_sub_of_le
-    have le := bin_le 1 t j
+    have le := bin_le 1 u j
     simp only [binWeight,Nat.one_pow,Nat.mul_one] at le
-    exact Nat.le_trans le (Nat.pow_le_pow_right (by decide) (Nat.le_succ _))
+    exact Nat.le_trans le (Nat.pow_le_pow_right (by decide) (Nat.le_trans pool (Nat.le_succ _)))
   have pos : 0 < r := by
     have kp : 0 < k := by rw [hk,hq]; exact Nat.mul_pos (Nat.two_pow_pos _) (Nat.two_pow_pos _)
     have := Nat.lt_of_lt_of_le (Nat.mul_pos kp (Nat.two_pow_pos _)) block
@@ -86,12 +93,19 @@ theorem reserve_sparse_block {h q k t j r m B : Nat} (hq : q = 2^h) (hk : k = q*
     calc
       _ = 2*r*B*2^t := by ac_rfl
       _ ≤ k*2^(2*q)*2^t := Nat.mul_le_mul_right _ goal
-      _ ≤ k*2^k*a := reserve_sparse_supply hq hk lo hi small many
+      _ ≤ k*2^k*a := reserve_pool_supply hq hi room many
       _ ≤ r*m*a := Nat.mul_le_mul_right _ block
       _ = r*(m*a) := Nat.mul_assoc _ _ _
   have result := reserve_block_bound a c m B (by rw [total]; exact Nat.two_pow_pos _) bound
   rw [total] at result
   exact result
+
+theorem reserve_sparse_block {h q k t j r m B : Nat} (hq : q = 2^h) (hk : k = q*q)
+    (lo : k ≤ t) (hi : t ≤ k+2*q) (small : j ≤ q) (many : 4*q ≤ h*j)
+    (block : k*2^k ≤ r*m) (goal : 2*r*B ≤ k*2^(2*q)) :
+    (B+1)*(2^(t+1)-subChoices t j)^m ≤ (2^(t+1))^m := by
+  exact reserve_pool_block hq hk (Nat.le_refl _) hi
+    (Nat.le_trans (Nat.mul_le_mul_right _ small) (hk ▸ lo : q*q ≤ t)) many block goal
 
 theorem reserve_collision_rate {t j h q : Nat} (size : q*q ≤ t+1)
     (small : h*(j+1) ≤ 5*q) :

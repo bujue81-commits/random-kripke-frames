@@ -62,10 +62,20 @@ python -X utf8 experiments/verify_craig_depth.py --replay
 
 **任意固定数目的丙属性。** [RESERVE_MASKS](../paper/RESERVE_MASKS.md) 将双丙判据推广到丙属性可重叠的情况，给出带限制的 FMP 和判定方法。[中文说明](ALMOST_SURE_FMP_ZH.md#丙属性任意重叠时的判据)列出了判据与计数。三丙互斥时通过 184/65,536 张表。允许重叠时通过 199,399/1,399,696 张表。后一个范围包含前一个。甲乙互斥且不能带丙属性，所有有属性点都必须恰好看到全部丙属性，无属性点必须看到甲。
 
-运行 `python -X utf8 experiments/verify_reserve_masks.py`。含有限表定理的重放输出为 `Checked 687 Lean declarations in 69 modules.`。这是整个依赖链的合计。另有稀疏行计数、首次合格事件、命中表分类和守卫公式的有限核验。使用[公式判定器](../experiments/reserve_decision.py)时，输出的是失败赋值的有限表。可用 `expand_witness` 在规模允许时转移到实际构造上。
+运行 `python -X utf8 experiments/verify_reserve_masks.py`。在 fd97ece，含有限表定理的重放输出为 `Checked 687 Lean declarations in 69 modules.`。这是整个依赖链的合计。另有稀疏行计数、首次合格事件、命中表分类和守卫公式的有限核验。使用[公式判定器](../experiments/reserve_decision.py)时，输出的是失败赋值的有限表。可用 `expand_witness` 在规模允许时转移到实际构造上。
 
-**证明边界和下一步。** [ReserveGuard](../RandomKripke/ReserveGuard.lean) 给出语义和标记唯一性，[ReserveSparse](../RandomKripke/ReserveSparse.lean) 给出整数估计。[ReserveTransfer](../RandomKripke/ReserveTransfer.lean) 的 `reserve_guard_fmp` 和 [ReserveDecision](../RandomKripke/ReserveDecision.lean) 的 `reserve_failure_iff` 都保留两个概率前提。先独立审阅手稿第 2 节的统一并合估计和第 4 节选点后对其余行的条件分布，再考虑放宽所有有属性点都必须看到全部丙属性的限制。一般三测试与一般 FMP 均未解决。
+**证明边界和下一步。** [ReserveGuard](../RandomKripke/ReserveGuard.lean) 给出语义和标记唯一性，[ReserveSparse](../RandomKripke/ReserveSparse.lean) 给出整数估计。[ReserveTransfer](../RandomKripke/ReserveTransfer.lean) 的 `reserve_guard_fmp` 和 [ReserveDecision](../RandomKripke/ReserveDecision.lean) 的 `reserve_failure_iff` 都保留两个概率前提。手稿第 2 节的统一并合估计和第 4 节选点后对其余行的条件分布仍值得独立审阅。
+
+**部分内部命中。** [RESERVE_INTERNAL](../paper/RESERVE_INTERNAL.md)允许甲、乙、丙点漏掉部分丙属性。仍要求每种实际丙组合至少有一个代表看到全部丙属性。若存在看不到任何丙属性的无属性点，旧的安全组合覆盖条件可以放宽。对每个包含全部安全组合的可达命中集合，要在甲点和某个安全丙组合上同时出现该命中，而且该安全组合所含属性必须被所有有属性点看到。否则只需对全体丙属性检查这一要求。乙的单点限制保留。详见[中文例子](ALMOST_SURE_FMP_ZH.md#甲乙丙点都可以漏掉部分丙属性)。
+
+[ReserveInternal](../RandomKripke/ReserveInternal.lean)证明了从有限元组到共同命中的推理、守卫语义和有条件的有限反例定理。[InternalDecision](../RandomKripke/InternalDecision.lean)给出了有条件的有限表等价刻画。两个定理都依赖 `internalNecessity` 和 `internalTargets`，对应手稿第 2 节和第 3 至 7 节。指定位置池中的稀疏行整数界已在 [ReserveSparse](../RandomKripke/ReserveSparse.lean) 无条件证明。
+
+执行 `python -X utf8 experiments/verify_reserve_internal.py` 复核完整依赖链、旧判定器与[新判定器](../experiments/internal_decision.py)。本次重放输出为 `Checked 703 Lean declarations in 72 modules.`，含共用的旧模块。两项互斥丙属性时，乙只列一行且只需一个点的 983,040 张候选表中 292 张通过，含原来的 10 张。其中 72 张有无属性点看不到任何丙属性，且安全组合的并没有覆盖全部丙属性。有限核验也把一份十一行的失败赋值转移到 1027 点目标上。这些核验不能代替概率证明。
+
+**守卫之外的排除结果。** [第 8 节](../paper/RESERVE_INTERNAL.md#8-an-obstruction-from-an-independent-reserve-subset)不要求全命中代表。设甲乙合计 $k$ 点。手写证明给出统一估计，高概率下每个非空且内部无边的丙点子集，都会被集合外超过 $(\log_2 k)/20$ 个有属性点漏掉。零遗漏情形的整数界已在 [ReserveKernel](../RandomKripke/ReserveKernel.lean) 形式化。加权界和极限仍是手写证明。例如丙一、丙二互斥，甲、乙、丙一都看到两个丙，丙二只看到丙一。这会迫使丙二集合在自身上没有边且被其余每个有属性点命中，因此被排除。
+
+**下一步。** 先复核第 6 节只看到少数甲点的无属性行。检查给定首次合格位置后，这些行的总变差修正是否足够小，以及其余行漏掉此类点的权重界。随后尝试删除每个丙组合都有全命中代表的假设。可从上一例出发，增加只看到丙一的甲点这一行，保留甲点看到两个丙的行。无属性点恰好看到丙一或两者时均允许两种乙位，不允许其他无属性行。新增的甲点行只有正的下界要求，点数可以增长，所以上述排除估计不再直接适用。一般三测试与一般 FMP 仍未解决。
 
 ## 交接范围
 
-原交接包含 4ed13a3 之后到 3b582aa 的 12 个研究提交。后续研究以当前工作区为准，跨机器复现前应确认新增文件已一并保存。旧工作区未提交的目标计数、度数界和 reciprocal 等探索脚本没有纳入这条研究线。聊天历史、本机路径、账户凭据及本地压缩包均无须复制。原账号的推送授权不会自动移交给新账号。
+原交接包含 4ed13a3 之后到 3b582aa 的 12 个研究提交。非对称插值无条件证明、五点像和全命中丙属性扩展已在 fd97ece 提交。跨机器复现时请确认分支包含部分内部命中的后续提交。旧工作区未提交的目标计数、度数界和 reciprocal 等探索脚本没有纳入这条研究线。聊天历史、本机路径、账户凭据及本地压缩包均无须复制。原账号的推送授权不会自动移交给新账号。

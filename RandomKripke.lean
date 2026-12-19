@@ -88,3 +88,6 @@ import RandomKripke.ReserveTransfer
 import RandomKripke.ReserveSparse
 import RandomKripke.ReserveCriterion
 import RandomKripke.ReserveDecision
+import RandomKripke.ReserveKernel
+import RandomKripke.ReserveInternal
+import RandomKripke.InternalDecision

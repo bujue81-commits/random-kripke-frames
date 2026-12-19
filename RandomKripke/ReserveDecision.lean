@@ -20,12 +20,17 @@ def reservePresentation (a b : Fin d) (T : Fin d → Formula) (f : Formula) :=
       (∀ x y, Q b x → Q b y → x = y) ∧
       (∀ x y, D x y ↔ ∀ i, Q i y → reaches D (Q i) x) ∧ ¬ holds D W f z
 
-theorem reserve_filter (closed : ∀ i, testsIn T (T i)) (test : testsIn T f)
-    (data : reserveData a b R (fun i => holds R V (T i)))
-    (pass : reservePass a b R (fun i => holds R V (T i)))
+/-- Filtration with both inclusions of exact records, independent of a guard. -/
+theorem reserve_filter_rows (closed : ∀ i, testsIn T (T i)) (test : testsIn T f)
     (unique : ∀ x y, holds R V (T b) x → holds R V (T b) y → x = y)
     {z : X} (no : ¬ holds R V f z) :
-    reservePresentation a b T f := by
+    ∃ k, k ≤ 2^(reserveParts T f).length ∧
+      ∃ (D : Fin k → Fin k → Prop) (W : Nat → Fin k → Prop) (z : Fin k),
+        let Q := fun i => holds D W (T i)
+        let P := fun i => holds R V (T i)
+        reserveIncluded R P D Q ∧ reserveIncluded D Q R P ∧
+        (∀ x y, Q b x → Q b y → x = y) ∧
+        (∀ x y, D x y ↔ ∀ i, Q i y → reaches D (Q i) x) ∧ ¬ holds D W f z := by
   classical
   let P := fun i => holds R V (T i)
   obtain ⟨k,le,c,onto,agree⟩ := type_index R V (reserveParts T f)
@@ -68,8 +73,7 @@ theorem reserve_filter (closed : ∀ i, testsIn T (T i)) (test : testsIn T f)
     exact funext fun i => propext (same x (dia (T i))
       (List.mem_append_right _ (List.mem_flatMap.mpr
         ⟨i,List.mem_finRange _,self_part _⟩)))
-  refine ⟨k,le,D,W,c z,reserve_data_transfer forward back data,
-    reserve_pass_transfer forward back pass,?_,?_,?_⟩
+  refine ⟨k,le,D,W,c z,forward,back,?_,?_,?_⟩
   · intro x y hx hy
     have e := unique (g x) (g y) ((congrFun (mem b) x).mp hx) ((congrFun (mem b) y).mp hy)
     exact (inv x).symm.trans ((congrArg c e).trans (inv y))
@@ -81,6 +85,16 @@ theorem reserve_filter (closed : ∀ i, testsIn T (T i)) (test : testsIn T f)
   have truth := copy_by_parts V g copy test
     (fun x => ⟨c x,fun u hu => same x u (List.mem_append_left _ hu)⟩) (c z)
   exact no ((same z f (List.mem_append_left _ (self_part _))).mp (truth.mp yes))
+
+theorem reserve_filter (closed : ∀ i, testsIn T (T i)) (test : testsIn T f)
+    (data : reserveData a b R (fun i => holds R V (T i)))
+    (pass : reservePass a b R (fun i => holds R V (T i)))
+    (unique : ∀ x y, holds R V (T b) x → holds R V (T b) y → x = y)
+    {z : X} (no : ¬ holds R V f z) :
+    reservePresentation a b T f := by
+  obtain ⟨k,le,D,W,y,forward,back,rest⟩ := reserve_filter_rows closed test unique no
+  exact ⟨k,le,D,W,y,reserve_data_transfer forward back data,
+    reserve_pass_transfer forward back pass,rest⟩
 
 theorem reserve_failure_iff (ab : a ≠ b) (necessary : reserveNecessity a b)
     (targets : reserveTargets a b) (closed : ∀ i, testsIn T (T i)) (test : testsIn T f) :

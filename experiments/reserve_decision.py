@@ -45,7 +45,6 @@ def maximal_tables(d, available):
 def presentation(tests, formula, certificate):
     """Recompute all memberships, hits, guard clauses and the failure point."""
     rows = certificate["rows"]
-    atoms = certificate["atoms"]
     full = (1 << (len(tests)-2))-1
     live = full << 2
     support = {(m, h) for m, h, _ in rows}
@@ -70,6 +69,13 @@ def presentation(tests, formula, certificate):
     good = safe_masks(masks, exterior)
     if not good or (any(not i for i, _ in exterior) and reduce(or_, good) != full):
         raise ValueError("The table fails the reserve criterion.")
+    return evaluate_rows(tests, formula, certificate)
+
+
+def evaluate_rows(tests, formula, certificate):
+    """Evaluate a presentation after checking its support criterion."""
+    rows = certificate["rows"]
+    atoms = certificate["atoms"]
     edges = [sum(1 << j for j, (own, _, _) in enumerate(rows) if not own & ~h)
              for _, h, _ in rows]
     val = {a: sum(1 << i for i, (_, _, v) in enumerate(rows) if v[t] == "1")
@@ -88,13 +94,17 @@ def presentation(tests, formula, certificate):
 
 
 def witness(tests, formula):
+    return search(tests, formula, maximal_tables, presentation)
+
+
+def search(tests, formula, tables, check):
     if not isinstance(tests, (tuple, list)) or len(tests) < 3:
         raise ValueError("Supply core, mark and at least one reserve test.")
     result = guarded_witness(tests, formula,
-                             lambda available: maximal_tables(len(tests)-2, available),
+                             lambda available: tables(len(tests)-2, available),
                              list, filter_rows=True)
     if result:
-        result["failure_point"] = presentation(tests, formula, result)
+        result["failure_point"] = check(tests, formula, result)
         # The first local assignment on a row may be redundant once a
         # global witness uses a different assignment on the same row.
         for row in list(result["rows"]):
@@ -103,7 +113,7 @@ def witness(tests, formula):
             trial = {**result, "rows": result["rows"].copy()}
             trial["rows"].remove(row)
             try:
-                trial["failure_point"] = presentation(tests, formula, trial)
+                trial["failure_point"] = check(tests, formula, trial)
             except ValueError:
                 continue
             result = trial
@@ -123,6 +133,11 @@ def expand_witness(tests, formula, certificate, limit=10000):
     ordinary_copies = max(len(assignments[0, 1 | (u << 1) | (i << 2)])
                           for i, u in exterior.difference(base.exceptions))
     scheme = plan(masks, exterior, copies, ordinary_copies=ordinary_copies)
+    return lift(tests, formula, certificate, assignments, scheme, limit)
+
+
+def lift(tests, formula, certificate, assignments, scheme, limit):
+    """Assign truth vectors by exact row and recheck the expanded frame."""
     labels, edges = scheme.expand(limit)
     active = [(1 << j, m) for j, m in enumerate(labels) if m]
     rows = [(m, reduce(or_, (a for bit, a in active if e & bit), 0))
