@@ -1,6 +1,6 @@
 # 随机 Kripke 框架研究交接
 
-**接手入口**　仓库 [bujue81-commits/random-kripke-frames](https://github.com/bujue81-commits/random-kripke-frames/tree/research/three-point-central-frames)，分支 `research/three-point-central-frames`。原始研究基线为 `3b582aa`。一般 FMP 的最新进展见下文的任务三和[逐轮细分归约](ALMOST_SURE_FMP_ZH.md#从赋值出发什么时候不再分裂)。插值进展见[审稿记录](CRAIG_REVIEW_ZH.md)和[非对称插值定理](../RandomKripke/AsymmetricCraig.lean)。请从此分支开始，默认分支可能缺少下列成果。本文专门交接 ML_as 方向，早期有限目标计数另见 [旧交接](RESEARCH_HANDOFF.md)。
+**接手入口**　仓库 [bujue81-commits/random-kripke-frames](https://github.com/bujue81-commits/random-kripke-frames/tree/research/three-point-central-frames)，分支 `research/three-point-central-frames`。原始研究基线为 `3b582aa`。一般 FMP 的最新进展见下文的任务三、[对数门槛](ALMOST_SURE_FMP_ZH.md#哪些失效赋值一定能给出有限反例)和[逐轮细分归约](ALMOST_SURE_FMP_ZH.md#从赋值出发什么时候不再分裂)。插值进展见[审稿记录](CRAIG_REVIEW_ZH.md)和[非对称插值定理](../RandomKripke/AsymmetricCraig.lean)。请从此分支开始，默认分支可能缺少下列成果。本文专门交接 ML_as 方向，早期有限目标计数另见 [旧交接](RESEARCH_HANDOFF.md)。
 
 ## 给新账号的第一条指令
 
@@ -26,6 +26,7 @@ lean --version
 python experiments/craig_depth.py
 python experiments/phase_separation.py
 python -X utf8 experiments/verify_craig_depth.py --replay
+python -X utf8 experiments/verify_log_operands.py
 ```
 
 原基线的 52 个模块含 587 条声明。加入非对称反例和五点像的无条件证明后，重放输出为 `Checked 678 Lean declarations in 68 modules.`。这是依赖链合计。还应看到 512 张三点图中 272 张满足四后继条件，以及两个有限证书通过。驱动脚本会先编译、检查证明依赖并调用 leanchecker，再串行运行有限审计。请等进程退出码为 0。只跑 Python 有限枚举不能替代形式证明。修改代码后以新日志为准。
@@ -80,12 +81,20 @@ python -X utf8 experiments/verify_craig_depth.py --replay
 
 **不带守卫的一般归约，已无条件形式化。** [Refinement](../RandomKripke/Refinement.lean)中的 `bounded_refutation_iff` 给出精确大小判据。[Stabilization](../RandomKripke/Stabilization.lean)中的 `fmp_stabilization_iff` 把一般 FMP 化成[赋值何时停止分裂](ALMOST_SURE_FMP_ZH.md#从赋值出发什么时候不再分裂)。只使用公式中的字母，先按字母赋值分组，每轮按后继组的集合细分。对每个失效概率不趋零的公式，需找只依赖公式的固定轮数，使存在已稳定的失效赋值的概率上极限为正。轮数可以随公式增加。这个存在性问题仍开放。
 
-本次运行 `python -X utf8 experiments/verify_disjoint_reserves.py` 输出 `Checked 751 Lean declarations in 77 modules.`，包括上述两项一般归约。脚本检查了证明依赖并以 `leanchecker --fresh` 重放。三点以内带两个字母的 33,033 个模型上，逐轮细分所得的组数与穷举保赋值满有界态射的最小像阶数一致。另核对了 42 组内部边模式的计数、32,768 个矩阵的两个矩、12 个增长构造和 128 个固定规模方案，其中 20 个方案实际展开。有限检查不能取代极限估计。
+加入保留轮廓原像信息的引理后，重新运行 `python -X utf8 experiments/verify_disjoint_reserves.py` 输出 `Checked 752 Lean declarations in 77 modules.`，包括上述两项一般归约。脚本检查了证明依赖并以 `leanchecker --fresh` 重放。三点以内带两个字母的 33,033 个模型上，逐轮细分所得的组数与穷举保赋值满有界态射的最小像阶数一致。另核对了 42 组内部边模式的计数、32,768 个矩阵的两个矩、12 个增长构造和 128 个固定规模方案，其中 20 个方案实际展开。有限检查不能取代极限估计。
 
 **允许交集上的点只看到丙一，手写证明。** [新手稿](../paper/OVERLAPPING_RESERVES.md)假设只带丙一、只带丙二、同时带两者的点都存在，交集上的点只看到丙一，只带丙二的点中有全命中代表。固定这一方向有 256/1,843,200 张表通过。运行 `python experiments/overlapping_reserves.py` 另核对了 180 组配对条件，以及八种设置下各 32,768 个内部矩阵的两个矩。该子类尚未接入判定器，也没有 Lean 概率证明。
 
-**下一步。** 优先独立复核重叠手稿第 3 节对两个不同无属性点名单的联合概率上界，以及第 4 节中两组遗漏大小抵消后按小类再分一次的论证。继续研究相反情形，要求只带丙二的点只看到丙一，交集上的点有全命中代表。先研究甲、乙、只带丙一和交集均只允许全命中，无属性点的丙一和全命中两类有两种乙位，空命中出现且只命中丙二的行只有一种乙位。另可从一般归约入手，研究怎样把一轮局部要求的见证换成有限轮内稳定的见证。此前 [RESERVE_INTERNAL 第 6 节](../paper/RESERVE_INTERNAL.md)中给定首次合格位置后的条件分布仍值得复核。一般三测试与一般 FMP 均未解决。
+**任意公式的对数门槛，已无条件形式化。** [中文说明](ALMOST_SURE_FMP_ZH.md#哪些失效赋值一定能给出有限反例)和[英文证明稿](../paper/LOG_OPERANDS.md)给出精确常数。取所有局部菱形内部公式的真值集合，允许重叠。只合并大小不超过指定门槛的集合。若并集大小不超过 $\lfloor\log_2 n\rfloor-2\lfloor\log_2\lfloor\log_2 n\rfloor\rfloor-6-3d$ 的失效赋值以正上极限出现，就能在某个固定轮廓框架上失效。反向还能把并集大小压到只依赖公式的常数，存在这样的失效赋值的概率趋于一。见 [light_zero_one](../RandomKripke/ProfileSizes.lean) 和 [fmp_iff_log_mass](../RandomKripke/LogTransfer.lean)。仍需处理在所有轮廓框架上都有效但失效概率不趋零的公式。
+
+[LogSharp](../RandomKripke/LogSharp.lean)证明首项系数一对上述剩余公式不可提高。禁止不相交的甲乙两组并集独立、乙非空且看到乙必看到甲，得到的公式在所有轮廓框架上有效，最小正概率反例像恰为五点，稳定失效所需轮数恰为一。[ProfileRules](../RandomKripke/ProfileRules.lean)给出任意字母数局部布尔规则的轮廓框架判据。`trace_rule_iff` 和 `trace_rule_sharp` 另证四种三字母规则与该双组要求在非空两步全通框架上的等价性和最小阶数。
+
+运行 `python -X utf8 experiments/verify_log_operands.py` 输出 `Checked 773 Lean declarations in 77 modules.`，包含依赖审计与 `leanchecker --fresh` 重放。和上一驱动有重叠，不可相加。脚本还复核了 156 个定向边要求、33,033 个带赋值模型以及[两字母](../experiments/results/log_operand_rules.txt)和[三字母](../experiments/results/three_letter_profiles.txt)规则的边界。**以下是有限计算。** 两字母的 65,536 条规则中，63,328 条有轮廓见证。与[旧手稿](../paper/TWO_BIT_RULES.md)比对后，另有 564 条被手稿判为正上极限，这个判断仍依赖手写证明。三字母有 1,695 条极小有轮廓见证的规则，5,128 条极大无轮廓见证的规则。五点像在轮廓判据之外又给出 24 条极小规则，恰为上述四种形式的字母置换。计数和置换识别均为 Python 核验。
+
+**一般 FMP 的下一步。** 先读 [LOG_OPERANDS 第 4、5 节](../paper/LOG_OPERANDS.md#4-a-finite-test-for-local-rules)。[profile_rules.py](../experiments/profile_rules.py)将行 $(M,H)$ 编在第 $8M+H$ 位。三字母表的 877 类极大无轮廓见证规则中，57 类有五点像。可对轮廓和五点像的极小见证合并后重新求极大剩余规则，寻找新的独立集或命中限制。不能只删去这 57 类，因为有见证的规则的子规则未必有见证。另一个方向是研究并集达到对数级以后，能否分出有限个可用同一类正概率像处理的命中模式。这里尚无一般定理。
+
+**重叠丙属性方向。** 独立复核重叠手稿第 3 节对两个不同无属性点名单的联合概率上界，以及第 4 节中两组遗漏大小抵消后按小类再分一次的论证。继续研究相反情形，要求只带丙二的点只看到丙一，交集上的点有全命中代表。先研究甲、乙、只带丙一和交集均只允许全命中，无属性点的丙一和全命中两类有两种乙位，空命中出现且只命中丙二的行只有一种乙位。另可从一般归约入手，研究怎样把一轮局部要求的见证换成有限轮内稳定的见证。此前 [RESERVE_INTERNAL 第 6 节](../paper/RESERVE_INTERNAL.md)中给定首次合格位置后的条件分布仍值得复核。一般三测试与一般 FMP 均未解决。
 
 ## 交接范围
 
-原交接包含 4ed13a3 之后到 3b582aa 的 12 个研究提交。非对称插值无条件证明、五点像和全命中丙属性扩展已在 fd97ece 提交。部分内部命中已在 fbc5509 提交。跨机器复现时请确认分支还包含逐轮细分和两种丙属性的后续提交。旧工作区未提交的目标计数、度数界和 reciprocal 等探索脚本没有纳入这条研究线。聊天历史、本机路径、账户凭据及本地压缩包均无须复制。原账号的推送授权不会自动移交给新账号。
+原交接包含 4ed13a3 之后到 3b582aa 的 12 个研究提交。非对称插值无条件证明、五点像和全命中丙属性扩展已在 fd97ece 提交。部分内部命中已在 fbc5509 提交。跨机器复现时请确认分支还包含逐轮细分、两种丙属性和对数门槛的后续提交。旧工作区未提交的目标计数、度数界和 reciprocal 等探索脚本没有纳入这条研究线。聊天历史、本机路径、账户凭据及本地压缩包均无须复制。原账号的推送授权不会自动移交给新账号。

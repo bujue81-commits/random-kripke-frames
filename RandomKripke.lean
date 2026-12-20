@@ -96,3 +96,9 @@ import RandomKripke.Stabilization
 import RandomKripke.KernelOverlap
 import RandomKripke.KernelSeventeen
 import RandomKripke.DisjointReserves
+import RandomKripke.LogExtensions
+import RandomKripke.LogOperands
+import RandomKripke.LogTransfer
+import RandomKripke.ProfileSizes
+import RandomKripke.ProfileRules
+import RandomKripke.LogSharp

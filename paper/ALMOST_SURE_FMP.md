@@ -52,6 +52,10 @@ If $r$ counts atom occurrences in $a$, put $B_0=2^r$ and $B_{j+1}=B_j2^{B_j}$. L
 
 Thus a counterexample to FMP would require one formula with persistent failures for which, for every fixed $d$, with probability tending to one **all** refuting valuations on its alphabet still split at round $d$. The high probability assertion is vacuous on samples validating the formula. No conditional limit given failure is assumed. For explicit graphs illustrating two and three rounds see [Minimum orders](RESERVE_MINIMA.md).
 
+### The size of the diamond truth sets
+
+The [logarithmic operand theorem](LOG_OPERANDS.md) gives a sufficient condition for bounded stabilization and an exact zero-one law for the size-restricted failure event. For a fixed list of $d$ diamond operands take the union of those truth sets of size at most $(2d+1)\log_2 n-2\log_2\log_2 n+O_d(1)$, with the precise cutoffs in the theorem. If the formula has no finite positive counterimage, then with high probability every refutation has union size greater than $\lfloor\log_2 n\rfloor-2\lfloor\log_2\lfloor\log_2 n\rfloor\rfloor-6-3d$. A formula with recurrent failures valid on every frame of Section 2 can attain the leading coefficient one and still have a five-point counterimage. See [LogTransfer](../RandomKripke/LogTransfer.lean), `fmp_iff_log_mass`, and [LogSharp](../RandomKripke/LogSharp.lean).
+
 ## 2. A finite frame that occurs with probability tending to one
 
 Start with any relation $S$ on $m$ old points. Preserve all its edges. Add a point for each pair $(I,O)$ of subsets of the old points, with incoming neighbours $I$ and outgoing neighbours $O$ among the old points. Put every directed edge, loops included, among the new points. Denote the result by $H(S)$, of order $m+4^m$.

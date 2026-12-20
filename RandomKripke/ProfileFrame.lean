@@ -97,8 +97,12 @@ theorem cell_hit {R : Fin n → Fin n → Prop} (ext : extendsUpTo R (m+1))
       exact inj j i he ▸ hj
     exact fun hp => ⟨i,rfl,hp⟩
 
-theorem profile_image {R : Fin n → Fin n → Prop} (ext : extendsUpTo R (m+1))
-    (S : Fin m → Fin m → Prop) : ∃ f, mapsOnto R (profileFrame S) f := by
+theorem profile_image_with_fibres {R : Fin n → Fin n → Prop} (ext : extendsUpTo R (m+1))
+    (S : Fin m → Fin m → Prop) :
+    ∃ (e : Fin m → Fin n) (f : Fin n → ProfilePoint m),
+      (∀ i j, e i = e j → i = j) ∧
+      (∀ y, (¬ ∃ i, e i = y) → f y = .inr (boundaryOf R e y)) ∧
+      mapsOnto R (profileFrame S) f := by
   classical
   obtain ⟨e,inj,edges⟩ := embed_prescribed _ ext S (by omega)
   let f (y) : ProfilePoint m :=
@@ -107,7 +111,7 @@ theorem profile_image {R : Fin n → Fin n → Prop} (ext : extendsUpTo R (m+1))
     have h : ∃ j, e j = e i := ⟨i,rfl⟩
     simp only [f,dite_eq_left h,inj _ _ (Classical.choose_spec h)]
   have fresh (y) (h : ¬ ∃ i, e i = y) : f y = .inr (boundaryOf R e y) := dite_eq_right h
-  refine ⟨f,?_,?_⟩
+  refine ⟨e,f,inj,fresh,?_,?_⟩
   · rintro (i | p)
     · exact ⟨_,old i⟩
     obtain ⟨x,_⟩ := ext [] (by simp) (by simp) (fun _ => False) (fun _ => False) False
@@ -150,6 +154,11 @@ theorem profile_image {R : Fin n → Fin n → Prop} (ext : extendsUpTo R (m+1))
       exact hxy
     rw [fresh y hy]
     exact True.intro
+
+theorem profile_image {R : Fin n → Fin n → Prop} (ext : extendsUpTo R (m+1))
+    (S : Fin m → Fin m → Prop) : ∃ f, mapsOnto R (profileFrame S) f := by
+  obtain ⟨_,f,_,_,h⟩ := profile_image_with_fibres ext S
+  exact ⟨f,h⟩
 
 theorem fair_profile_image (S : Fin m → Fin m → Prop) :
     fairLimit (fun _ R => ∃ f, mapsOnto R (profileFrame S) f) :=
