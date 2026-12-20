@@ -57,12 +57,26 @@ example (u v : Bool) :
     ¬ accepts (traceRule u v) ∧ (∃ P, satisfies (traceRule u v) markFive P) ∧
     ∀ m (D : Fin m → Fin m → Prop), positiveImage D →
       (∃ P, satisfies (traceRule u v) D P) → 5 ≤ m := trace_rule_sharp u v
+example (k : Nat) (g : Rule d) :
+    (¬ fairLimit (fun _ R => ¬ generatedRule k g R)) ↔
+      ∃ (C : Mask d) (F : Fin k → Mask d),
+        ¬ fairLimit (fun _ R => ¬ ∃ Q, satisfies (inverseRule g C F) R Q) :=
+  union_recurrence_iff k g
+example (k : Nat) (g : Rule d) (lower : ∀ t : Rule k,
+    (¬ fairLimit (fun _ R => ¬ ∃ Q, satisfies t R Q)) → ruleImage t)
+    (recurs : ¬ fairLimit (fun _ R => ¬ generatedRule k g R)) : ruleImage g :=
+  generated_rule_image lower recurs
+example (u v : Bool) :
+    fairLimit (fun n R => 0 < n → ¬ generatedRule 2 (traceRule u v) R) :=
+  trace_no_two_generators u v
+example {n : Nat} {D : Fin n → Fin n → Prop} (u v : Bool) (pos : positiveImage D) :
+    ¬ generatedRule 2 (traceRule u v) D := trace_no_two_image u v pos
 """
 
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions must be enabled.")
-    check_lean(replay=True, modules=dependencies("RandomKripke.LogSharp"), claims=CLAIMS)
+    check_lean(replay=True, modules=dependencies("RandomKripke.RuleUnions"), claims=CLAIMS)
     for script in ("refinement", "log_operands", "profile_rules"):
         subprocess.run([sys.executable, str(ROOT / "experiments" / (script + ".py"))],
                        cwd=ROOT, check=True)

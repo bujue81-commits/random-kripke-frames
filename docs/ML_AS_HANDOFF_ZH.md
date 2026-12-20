@@ -89,9 +89,13 @@ python -X utf8 experiments/verify_log_operands.py
 
 [LogSharp](../RandomKripke/LogSharp.lean)证明首项系数一对上述剩余公式不可提高。禁止不相交的甲乙两组并集独立、乙非空且看到乙必看到甲，得到的公式在所有轮廓框架上有效，最小正概率反例像恰为五点，稳定失效所需轮数恰为一。[ProfileRules](../RandomKripke/ProfileRules.lean)给出任意字母数局部布尔规则的轮廓框架判据。`trace_rule_iff` 和 `trace_rule_sharp` 另证四种三字母规则与该双组要求在非空两步全通框架上的等价性和最小阶数。
 
-运行 `python -X utf8 experiments/verify_log_operands.py` 输出 `Checked 773 Lean declarations in 77 modules.`，包含依赖审计与 `leanchecker --fresh` 重放。和上一驱动有重叠，不可相加。脚本还复核了 156 个定向边要求、33,033 个带赋值模型以及[两字母](../experiments/results/log_operand_rules.txt)和[三字母](../experiments/results/three_letter_profiles.txt)规则的边界。**以下是有限计算。** 两字母的 65,536 条规则中，63,328 条有轮廓见证。与[旧手稿](../paper/TWO_BIT_RULES.md)比对后，另有 564 条被手稿判为正上极限，这个判断仍依赖手写证明。三字母有 1,695 条极小有轮廓见证的规则，5,128 条极大无轮廓见证的规则。五点像在轮廓判据之外又给出 24 条极小规则，恰为上述四种形式的字母置换。计数和置换识别均为 Python 核验。
+运行 `python -X utf8 experiments/verify_log_operands.py` 输出 `Checked 781 Lean declarations in 78 modules.`，包含依赖审计与 `leanchecker --fresh` 重放。和上一驱动有重叠，不可相加。脚本还复核了 156 个定向边要求、33,033 个带赋值模型以及[两字母](../experiments/results/log_operand_rules.txt)和[三字母](../experiments/results/three_letter_profiles.txt)规则的边界。**以下是有限计算。** 两字母的 65,536 条规则中，63,328 条有轮廓见证。与[旧手稿](../paper/TWO_BIT_RULES.md)比对后，另有 564 条被手稿判为正上极限，这个判断仍依赖手写证明。三字母有 1,695 条极小有轮廓见证的规则，5,128 条极大无轮廓见证的规则。五点像在轮廓判据之外又给出 24 条极小规则，恰为上述四种形式的字母置换。计数和置换识别均为 Python 核验。
 
-**一般 FMP 的下一步。** 先读 [LOG_OPERANDS 第 4、5 节](../paper/LOG_OPERANDS.md#4-a-finite-test-for-local-rules)。[profile_rules.py](../experiments/profile_rules.py)将行 $(M,H)$ 编在第 $8M+H$ 位。三字母表的 877 类极大无轮廓见证规则中，57 类有五点像。可对轮廓和五点像的极小见证合并后重新求极大剩余规则，寻找新的独立集或命中限制。不能只删去这 57 类，因为有见证的规则的子规则未必有见证。另一个方向是研究并集达到对数级以后，能否分出有限个可用同一类正概率像处理的命中模式。这里尚无一般定理。
+**用更少的集合生成字母组合。** [RuleUnions](../RandomKripke/RuleUnions.lean)已无条件证明，在每点都有后继的框架上，若每点的字母组合都由固定底集与 $k$ 个固定集合中的若干个取并得到，则可等价地研究逆像上的 $k$ 字母规则。`union_recurrence_iff` 还允许选择生成集合的方式随样本变化。`generated_rule_image` 以较少字母时的局部规则性质为明确前提。上述四种三字母规则的任一正概率像见证都无法由两个集合生成，随机样本也以趋于一的概率没有这种见证。这两条下界均不依赖两字母手稿。
+
+**剩余规则的有限审计。** 运行 `python -X utf8 experiments/rule_unions.py`。合并轮廓与五点像的正例后重新计算极大剩余规则，得到 5,263 条，按字母置换合并为 900 类，其中 80 类新成为极大项。[列表](../experiments/results/three_letter_residual.txt)中第一列是十六进制允许行，第 $8M+H$ 位表示自身字母组合 $M$ 和命中组合 $H$。`new` 列标出新增极大项。`two` 和 `small` 两列分别对照两字母规则手稿和五点以内目标手稿。前者覆盖 710 类，后者覆盖 680 类，两者都没有覆盖的有 188 类。比对是有限计算，后两列作为正概率像证书仍依赖相应手写证明。见[说明](../paper/LOG_OPERANDS.md#6-fewer-generators-and-the-remaining-three-letter-rules)。
+
+**一般 FMP 的下一步。** 先研究最后两列均为零的规则。其中允许行最少的是 `081d1b8f00513198`，有 23 行。按自身组合 0 到 7 依次写出允许命中组合为 `347/045/046/-/01237/0134/0234/3`。可先排除必需出现的零概率行组合，再寻找需要六点或更多点的见证。这是探索方向。即使解决这些极大规则，仍要处理其子规则。一般三字母局部规则、三个任意测试和一般 FMP 均未解决。
 
 **重叠丙属性方向。** 独立复核重叠手稿第 3 节对两个不同无属性点名单的联合概率上界，以及第 4 节中两组遗漏大小抵消后按小类再分一次的论证。继续研究相反情形，要求只带丙二的点只看到丙一，交集上的点有全命中代表。先研究甲、乙、只带丙一和交集均只允许全命中，无属性点的丙一和全命中两类有两种乙位，空命中出现且只命中丙二的行只有一种乙位。另可从一般归约入手，研究怎样把一轮局部要求的见证换成有限轮内稳定的见证。此前 [RESERVE_INTERNAL 第 6 节](../paper/RESERVE_INTERNAL.md)中给定首次合格位置后的条件分布仍值得复核。一般三测试与一般 FMP 均未解决。
 

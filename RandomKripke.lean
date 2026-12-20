@@ -102,3 +102,4 @@ import RandomKripke.LogTransfer
 import RandomKripke.ProfileSizes
 import RandomKripke.ProfileRules
 import RandomKripke.LogSharp
+import RandomKripke.RuleUnions
