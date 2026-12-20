@@ -1,6 +1,6 @@
 # 随机 Kripke 框架研究交接
 
-**接手入口**　仓库 [bujue81-commits/random-kripke-frames](https://github.com/bujue81-commits/random-kripke-frames/tree/research/three-point-central-frames)，分支 `research/three-point-central-frames`。原始研究基线为 `3b582aa`。一般 FMP 的最新进展见下文的任务三、[对数门槛](ALMOST_SURE_FMP_ZH.md#哪些失效赋值一定能给出有限反例)和[逐轮细分归约](ALMOST_SURE_FMP_ZH.md#从赋值出发什么时候不再分裂)。插值进展见[审稿记录](CRAIG_REVIEW_ZH.md)和[非对称插值定理](../RandomKripke/AsymmetricCraig.lean)。请从此分支开始，默认分支可能缺少下列成果。本文专门交接 ML_as 方向，早期有限目标计数另见 [旧交接](RESEARCH_HANDOFF.md)。
+**接手入口**　仓库 [bujue81-commits/random-kripke-frames](https://github.com/bujue81-commits/random-kripke-frames/tree/research/three-point-central-frames)，分支 `research/three-point-central-frames`。原始研究基线为 `3b582aa`。一般 FMP 的最新进展见下文的任务三、[八点见证](ALMOST_SURE_FMP_ZH.md#超出轮廓框架的八点见证)、[对数门槛](ALMOST_SURE_FMP_ZH.md#哪些失效赋值一定能给出有限反例)和[逐轮细分归约](ALMOST_SURE_FMP_ZH.md#从赋值出发什么时候不再分裂)。插值进展见[审稿记录](CRAIG_REVIEW_ZH.md)和[非对称插值定理](../RandomKripke/AsymmetricCraig.lean)。请从此分支开始，默认分支可能缺少下列成果。本文专门交接 ML_as 方向，早期有限目标计数另见 [旧交接](RESEARCH_HANDOFF.md)。
 
 ## 给新账号的第一条指令
 
@@ -27,6 +27,8 @@ python experiments/craig_depth.py
 python experiments/phase_separation.py
 python -X utf8 experiments/verify_craig_depth.py --replay
 python -X utf8 experiments/verify_log_operands.py
+python -X utf8 experiments/verify_shadow.py
+python -X utf8 experiments/shadow_search.py
 ```
 
 原基线的 52 个模块含 587 条声明。加入非对称反例和五点像的无条件证明后，重放输出为 `Checked 678 Lean declarations in 68 modules.`。这是依赖链合计。还应看到 512 张三点图中 272 张满足四后继条件，以及两个有限证书通过。驱动脚本会先编译、检查证明依赖并调用 leanchecker，再串行运行有限审计。请等进程退出码为 0。只跑 Python 有限枚举不能替代形式证明。修改代码后以新日志为准。
@@ -95,10 +97,16 @@ python -X utf8 experiments/verify_log_operands.py
 
 **剩余规则的有限审计。** 运行 `python -X utf8 experiments/rule_unions.py`。合并轮廓与五点像的正例后重新计算极大剩余规则，得到 5,263 条，按字母置换合并为 900 类，其中 80 类新成为极大项。[列表](../experiments/results/three_letter_residual.txt)中第一列是十六进制允许行，第 $8M+H$ 位表示自身字母组合 $M$ 和命中组合 $H$。`new` 列标出新增极大项。`two` 和 `small` 两列分别对照两字母规则手稿和五点以内目标手稿。前者覆盖 710 类，后者覆盖 680 类，两者都没有覆盖的有 188 类。比对是有限计算，后两列作为正概率像证书仍依赖相应手写证明。见[说明](../paper/LOG_OPERANDS.md#6-fewer-generators-and-the-remaining-three-letter-rules)。
 
-**一般 FMP 的下一步。** 先研究最后两列均为零的规则。其中允许行最少的是 `081d1b8f00513198`，有 23 行。按自身组合 0 到 7 依次写出允许命中组合为 `347/045/046/-/01237/0134/0234/3`。可先排除必需出现的零概率行组合，再寻找需要六点或更多点的见证。这是探索方向。即使解决这些极大规则，仍要处理其子规则。一般三字母局部规则、三个任意测试和一般 FMP 均未解决。
+**稀疏删边与八点像，已无条件形式化。** [fair_shadow](../RandomKripke/ShadowLimit.lean)给出任意 $m\ge 1$ 的 $3m+1$ 点目标。核心的每个非空 $j$ 点子集至多删去 $2j-1$ 条有向边，外点只记录一个方向的缺失或全通。样本到目标存在满有界态射的概率沿全序列趋于一。见[中文说明](ALMOST_SURE_FMP_ZH.md#超出轮廓框架的八点见证)和[英文证明](../paper/SHADOW_FRAMES.md)。
+
+上述 188 类中最短的 `081d1b8f00513198` 有 23 行，允许命中组合为 `347/045/046/-/01237/0134/0234/3`。现在已有[八点见证](../RandomKripke/ShadowEight.lean)，仅使用 `0800008000402080` 的五行。这个五行子规则[按包含关系极小](../RandomKripke/ShadowMinimal.lean)，删任意一行后可实现概率趋零。八点是否最小未知。[residual_log_separation](../RandomKripke/ShadowObstruction.lean)证明完整 23 行规则在所有轮廓框架上均不可实现，在随机样本上几乎必然可实现，且几乎必然所有实现都满足对数下界。运行 `python -X utf8 experiments/verify_shadow.py` 得到 `Checked 839 Lean declarations in 87 modules.`，含 `leanchecker --fresh` 与依赖审计。各驱动的统计有重叠。
+
+**手写归约与有限审计。** [第 5 节](../paper/SHADOW_FRAMES.md#5-a-bounded-search-within-this-family)将本族中任意核大小的局部规则搜索化到 $m\le 2^d-1+2d$，此归约待复核。运行 `python -X utf8 experiments/shadow_search.py` 重算[全部 900 个代表](../experiments/results/three_letter_shadows.txt)。共找到 702 个见证，其中 1 个属于原先两列均为零的 188 类。正例均直接检查具体图和行集合，独立于此前两个手稿和本次搜索上界。其余 198 个代表在这一族中未搜到见证，不能据此断言可实现概率趋零。
+
+**一般 FMP 的下一步。** 原先两列均为零且本次也未命中的 187 类中，最短的是 27 行规则 `0f1b1d89025b301e`。先确定其强制出现的行组合。可尝试使用不同大小的核心原像，允许部分外点同时缺失两个方向，再证明相应的重叠和补全估计。这是探索方向。即使解决这些极大规则，仍要处理其子规则。一般三字母局部规则、三个任意测试和一般 FMP 均未解决。
 
 **重叠丙属性方向。** 独立复核重叠手稿第 3 节对两个不同无属性点名单的联合概率上界，以及第 4 节中两组遗漏大小抵消后按小类再分一次的论证。继续研究相反情形，要求只带丙二的点只看到丙一，交集上的点有全命中代表。先研究甲、乙、只带丙一和交集均只允许全命中，无属性点的丙一和全命中两类有两种乙位，空命中出现且只命中丙二的行只有一种乙位。另可从一般归约入手，研究怎样把一轮局部要求的见证换成有限轮内稳定的见证。此前 [RESERVE_INTERNAL 第 6 节](../paper/RESERVE_INTERNAL.md)中给定首次合格位置后的条件分布仍值得复核。一般三测试与一般 FMP 均未解决。
 
 ## 交接范围
 
-原交接包含 4ed13a3 之后到 3b582aa 的 12 个研究提交。非对称插值无条件证明、五点像和全命中丙属性扩展已在 fd97ece 提交。部分内部命中已在 fbc5509 提交。跨机器复现时请确认分支还包含逐轮细分、两种丙属性和对数门槛的后续提交。旧工作区未提交的目标计数、度数界和 reciprocal 等探索脚本没有纳入这条研究线。聊天历史、本机路径、账户凭据及本地压缩包均无须复制。原账号的推送授权不会自动移交给新账号。
+原交接包含 4ed13a3 之后到 3b582aa 的 12 个研究提交。非对称插值无条件证明、五点像和全命中丙属性扩展已在 fd97ece 提交。部分内部命中已在 fbc5509 提交。跨机器复现时请确认分支还包含逐轮细分、两种丙属性、对数门槛和八点像的后续提交。旧工作区未提交的目标计数、度数界和 reciprocal 等探索脚本没有纳入这条研究线。聊天历史、本机路径、账户凭据及本地压缩包均无须复制。原账号的推送授权不会自动移交给新账号。

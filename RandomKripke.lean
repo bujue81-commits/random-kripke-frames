@@ -103,3 +103,12 @@ import RandomKripke.ProfileSizes
 import RandomKripke.ProfileRules
 import RandomKripke.LogSharp
 import RandomKripke.RuleUnions
+import RandomKripke.ShadowOverlap
+import RandomKripke.ShadowFrame
+import RandomKripke.ShadowTrials
+import RandomKripke.ShadowCount
+import RandomKripke.ShadowMoments
+import RandomKripke.ShadowLimit
+import RandomKripke.ShadowEight
+import RandomKripke.ShadowObstruction
+import RandomKripke.ShadowMinimal
