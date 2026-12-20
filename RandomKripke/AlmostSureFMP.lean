@@ -168,12 +168,12 @@ theorem fair_all_list {X : Type} (l : List X) (P : X → LabelledEvent)
 def smallImagesAgree (a : Formula) (d : Nat) : LabelledEvent :=
   fun _ R => ∀ m, m ≤ d → ∀ S : Fin m → Fin m → Prop, (∃ f, mapsOnto R S f) → valid S a
 
-theorem small_images_limit (a : Formula) (d : Nat)
-    (h : ∀ (m : Nat) (S : Fin m → Fin m → Prop), positiveImage S → valid S a) :
+theorem bounded_images_limit (a : Formula) (d : Nat)
+    (h : ∀ m, m ≤ d → ∀ S : Fin m → Fin m → Prop, positiveImage S → valid S a) :
     fairLimit (smallImagesAgree a d) := by
   let P := fun m => (fun _ R => ∀ S : Fin m → Fin m → Prop,
     (∃ f, mapsOnto R S f) → valid S a : LabelledEvent)
-  have atSize (m) : fairLimit (P m) := by
+  have atSize (m) (le : m ≤ d) : fairLimit (P m) := by
     let l := grid (List.finRange m) (List.finRange m)
     let U := fun (t : Fin m × Fin m → Prop) (i j) => t (i,j)
     let Q := fun t => (fun _ R => (∃ f, mapsOnto R (U t) f) → valid (U t) a : LabelledEvent)
@@ -182,7 +182,7 @@ theorem small_images_limit (a : Formula) (d : Nat)
       · exact fairTypical.mono (P := fun _ R => twoSteps R) (Q := Q t)
           fair_two_steps (fun _ _ _ _ => hv)
       have zero : fairLimit (fun _ R => ¬ ∃ f, mapsOnto R (U t) f) :=
-        Classical.byContradiction (fun pos => hv (h _ _ pos))
+        Classical.byContradiction (fun pos => hv (h _ le _ pos))
       exact fairTypical.mono (P := fun _ R => ¬ ∃ f, mapsOnto R (U t) f)
         (Q := Q t) zero (fun _ _ no he => False.elim (no he))
     apply fairTypical.mono (P := fun n R => ∀ t ∈ bitChoices l, Q t n R)
@@ -195,8 +195,14 @@ theorem small_images_limit (a : Formula) (d : Nat)
     rw [← same]
     exact all t ht
   apply fairTypical.mono (P := fun n R => ∀ m ∈ List.range (d+1), P m n R)
-    (Q := smallImagesAgree a d) (fair_all_list _ _ (fun m _ => atSize m))
+    (Q := smallImagesAgree a d)
+    (fair_all_list _ _ (fun m hm => atSize m (Nat.le_of_lt_succ (List.mem_range.mp hm))))
   exact fun _ _ all m le => all m (List.mem_range.mpr (by omega))
+
+theorem small_images_limit (a : Formula) (d : Nat)
+    (h : ∀ (m : Nat) (S : Fin m → Fin m → Prop), positiveImage S → valid S a) :
+    fairLimit (smallImagesAgree a d) :=
+  bounded_images_limit a d (fun m _ => h m)
 
 /-- Failure of the finite model property is equivalent to one formula
 whose failures persist but escape every fixed finite image size. -/

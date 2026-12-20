@@ -31,6 +31,27 @@ This holds since the displayed formula is almost surely valid. With $T(x)=R^2[x]
 
 **Negative criterion.** Failure of the FMP is equivalent to one fixed formula whose failure probability does not tend to zero, while for every fixed $d$ the probability that *all* images of size at most $d$ validate it tends to one. There is no claim that the two probabilities have limits in general. See [AlmostSureFMP](../RandomKripke/AlmostSureFMP.lean), in particular `almost_sure_fmp_iff` and `fmp_failure_iff`.
 
+### A criterion using only valuations on the sample
+
+The following two reformulations are unconditional Lean results. For a valuation $V$ put
+$$
+ c_0(x)=\{p:x\in V(p)\},\qquad
+ c_{j+1}(x)=\big(c_j(x),\{c_j(y):xRy\}\big).
+$$
+Each round refines the previous partition. Write $w_j$ for its number of classes. The successor component is a **set**. Edge counts are irrelevant to bounded morphisms.
+
+**Exact order.** Fix a formula $a$ and an integer $m\ge 0$. Some positive image of order at most $m$ refutes $a$ if and only if the following event has positive upper limiting probability. On the sample there exist a valuation $V$ and a point $x$ with $x\not\models_V a$ and $w_m\le m$. See [Refinement](../RandomKripke/Refinement.lean), especially `refined_failure_iff` and `bounded_refutation_iff`.
+
+Indeed a bounded morphism preserves all colours when the valuation is pulled back. Conversely start with the failure point at round zero. If $j+1$ representatives distinct at round $j$ fail to cover round $j+1$, append a point of a missing colour. The list remains distinct at the new round. Reaching round $m$ this way would contradict $w_m\le m$. At the first successful cover every point agrees with its representative both at round $j$ and at round $j+1$. Points in each class therefore have exactly the same successor classes. The projection is a surjective bounded morphism, and the entire valuation descends to the quotient. On the empty sample neither kind of failure occurs. The last step is the finite union over all target relations up to order $m$ from Section 1. The valuation, failure point and projection can all vary with the sample.
+
+**Stopping time.** Say that round $d$ is stable when $c_d(x)=c_d(y)$ implies $c_{d+1}(x)=c_{d+1}(y)$ for all $x,y$. No later round splits a class. Require all letters absent from $a$ to be false everywhere. By [Stabilization](../RandomKripke/Stabilization.lean), `fmp_stabilization_iff`, the FMP in either language is equivalent to the following assertion for every formula $a$ outside the almost sure logic in the universal language.
+
+> There is a fixed $d$ for which the event that **some** refuting valuation on the sample is stable at round $d$ has positive upper limiting probability.
+
+If $r$ counts atom occurrences in $a$, put $B_0=2^r$ and $B_{j+1}=B_j2^{B_j}$. Listing an initial word and then pairs of a colour and a set of colours bounds $w_d$ by $B_d$. A stable witness gives the exact-order condition at $m=B_d$. Conversely a positive image of order $m$ supplies pullback valuations stable by round $m$ after setting unused letters false on the image. The restriction on unused letters matters for the uniform bound on the initial partition.
+
+Thus a counterexample to FMP would require one formula with persistent failures for which, for every fixed $d$, with probability tending to one **all** refuting valuations on its alphabet still split at round $d$. The high probability assertion is vacuous on samples validating the formula. No conditional limit given failure is assumed. For explicit graphs illustrating two and three rounds see [Minimum orders](RESERVE_MINIMA.md).
+
 ## 2. A finite frame that occurs with probability tending to one
 
 Start with any relation $S$ on $m$ old points. Preserve all its edges. Add a point for each pair $(I,O)$ of subsets of the old points, with incoming neighbours $I$ and outgoing neighbours $O$ among the old points. Put every directed edge, loops included, among the new points. Denote the result by $H(S)$, of order $m+4^m$.
