@@ -1,6 +1,6 @@
 # 随机 Kripke 框架研究交接
 
-**接手入口**　仓库 [bujue81-commits/random-kripke-frames](https://github.com/bujue81-commits/random-kripke-frames/tree/research/three-point-central-frames)，分支 `research/three-point-central-frames`。原始研究基线为 `3b582aa`。当前进展见[审稿记录](CRAIG_REVIEW_ZH.md)和[非对称插值定理](../RandomKripke/AsymmetricCraig.lean)。请从此分支开始，默认分支可能缺少下列成果。本文专门交接 ML_as 方向，早期有限目标计数另见 [旧交接](RESEARCH_HANDOFF.md)。
+**接手入口**　仓库 [bujue81-commits/random-kripke-frames](https://github.com/bujue81-commits/random-kripke-frames/tree/research/three-point-central-frames)，分支 `research/three-point-central-frames`。原始研究基线为 `3b582aa`。一般 FMP 的最新进展见下文的任务三和[逐轮细分归约](ALMOST_SURE_FMP_ZH.md#从赋值出发什么时候不再分裂)。插值进展见[审稿记录](CRAIG_REVIEW_ZH.md)和[非对称插值定理](../RandomKripke/AsymmetricCraig.lean)。请从此分支开始，默认分支可能缺少下列成果。本文专门交接 ML_as 方向，早期有限目标计数另见 [旧交接](RESEARCH_HANDOFF.md)。
 
 ## 给新账号的第一条指令
 
@@ -74,8 +74,18 @@ python -X utf8 experiments/verify_craig_depth.py --replay
 
 **守卫之外的排除结果。** [第 8 节](../paper/RESERVE_INTERNAL.md#8-an-obstruction-from-an-independent-reserve-subset)不要求全命中代表。设甲乙合计 $k$ 点。手写证明给出统一估计，高概率下每个非空且内部无边的丙点子集，都会被集合外超过 $(\log_2 k)/20$ 个有属性点漏掉。零遗漏情形的整数界已在 [ReserveKernel](../RandomKripke/ReserveKernel.lean) 形式化。加权界和极限仍是手写证明。例如丙一、丙二互斥，甲、乙、丙一都看到两个丙，丙二只看到丙一。这会迫使丙二集合在自身上没有边且被其余每个有属性点命中，因此被排除。
 
-**下一步。** 先复核第 6 节只看到少数甲点的无属性行。检查给定首次合格位置后，这些行的总变差修正是否足够小，以及其余行漏掉此类点的权重界。随后尝试删除每个丙组合都有全命中代表的假设。可从上一例出发，增加只看到丙一的甲点这一行，保留甲点看到两个丙的行。无属性点恰好看到丙一或两者时均允许两种乙位，不允许其他无属性行。新增的甲点行只有正的下界要求，点数可以增长，所以上述排除估计不再直接适用。一般三测试与一般 FMP 仍未解决。
+**去掉两种互斥丙属性的全命中代表假设。** 上一阶段建议研究的九行表已有 [17 点手写证明](../paper/DISJOINT_RESERVES.md#7-a-sharp-17-point-example)。[分类](../paper/DISJOINT_RESERVES.md)在乙只有一行且只需一点时，从 3,456,000 张候选表中选出 368 张，含原先的 292 张。新增加的 76 张中，有 64 张可让缺少全命中代表的丙属性只有固定数目的供应点，另外 12 张需要增长的独立集。对调两种丙属性后只需研究六种增长情形。[最小阶数](../paper/RESERVE_MINIMA.md)按甲允许部分命中或丙一允许部分命中分别给出 17、43、25 和 13、43、21。这些都是手写概率证明，尚待独立审查。
+
+[KernelOverlap](../RandomKripke/KernelOverlap.lean)给出了内部配对的两条整数界。[KernelSeventeen](../RandomKripke/KernelSeventeen.lean)中的具体公式失效是无条件定理，最小阶数和细分阈值依赖 `kernelProfileLaw` 与 `kernelReadyLaw`。[DisjointReserves](../RandomKripke/DisjointReserves.lean)中的守卫 FMP 和有限表刻画依赖 `fourDisjointNecessity` 与 `fourDisjointTargets`。[判定器](../experiments/disjoint_decision.py)可以展开六种单位需求的目标。增长情形有重复行时仅返回有限表，手稿证明有界个候选目标中至少有一个可行。
+
+**不带守卫的一般归约，已无条件形式化。** [Refinement](../RandomKripke/Refinement.lean)中的 `bounded_refutation_iff` 给出精确大小判据。[Stabilization](../RandomKripke/Stabilization.lean)中的 `fmp_stabilization_iff` 把一般 FMP 化成[赋值何时停止分裂](ALMOST_SURE_FMP_ZH.md#从赋值出发什么时候不再分裂)。只使用公式中的字母，先按字母赋值分组，每轮按后继组的集合细分。对每个失效概率不趋零的公式，需找只依赖公式的固定轮数，使存在已稳定的失效赋值的概率上极限为正。轮数可以随公式增加。这个存在性问题仍开放。
+
+本次运行 `python -X utf8 experiments/verify_disjoint_reserves.py` 输出 `Checked 751 Lean declarations in 77 modules.`，包括上述两项一般归约。脚本检查了证明依赖并以 `leanchecker --fresh` 重放。三点以内带两个字母的 33,033 个模型上，逐轮细分所得的组数与穷举保赋值满有界态射的最小像阶数一致。另核对了 42 组内部边模式的计数、32,768 个矩阵的两个矩、12 个增长构造和 128 个固定规模方案，其中 20 个方案实际展开。有限检查不能取代极限估计。
+
+**允许交集上的点只看到丙一，手写证明。** [新手稿](../paper/OVERLAPPING_RESERVES.md)假设只带丙一、只带丙二、同时带两者的点都存在，交集上的点只看到丙一，只带丙二的点中有全命中代表。固定这一方向有 256/1,843,200 张表通过。运行 `python experiments/overlapping_reserves.py` 另核对了 180 组配对条件，以及八种设置下各 32,768 个内部矩阵的两个矩。该子类尚未接入判定器，也没有 Lean 概率证明。
+
+**下一步。** 优先独立复核重叠手稿第 3 节对两个不同无属性点名单的联合概率上界，以及第 4 节中两组遗漏大小抵消后按小类再分一次的论证。继续研究相反情形，要求只带丙二的点只看到丙一，交集上的点有全命中代表。先研究甲、乙、只带丙一和交集均只允许全命中，无属性点的丙一和全命中两类有两种乙位，空命中出现且只命中丙二的行只有一种乙位。另可从一般归约入手，研究怎样把一轮局部要求的见证换成有限轮内稳定的见证。此前 [RESERVE_INTERNAL 第 6 节](../paper/RESERVE_INTERNAL.md)中给定首次合格位置后的条件分布仍值得复核。一般三测试与一般 FMP 均未解决。
 
 ## 交接范围
 
-原交接包含 4ed13a3 之后到 3b582aa 的 12 个研究提交。非对称插值无条件证明、五点像和全命中丙属性扩展已在 fd97ece 提交。跨机器复现时请确认分支包含部分内部命中的后续提交。旧工作区未提交的目标计数、度数界和 reciprocal 等探索脚本没有纳入这条研究线。聊天历史、本机路径、账户凭据及本地压缩包均无须复制。原账号的推送授权不会自动移交给新账号。
+原交接包含 4ed13a3 之后到 3b582aa 的 12 个研究提交。非对称插值无条件证明、五点像和全命中丙属性扩展已在 fd97ece 提交。部分内部命中已在 fbc5509 提交。跨机器复现时请确认分支还包含逐轮细分和两种丙属性的后续提交。旧工作区未提交的目标计数、度数界和 reciprocal 等探索脚本没有纳入这条研究线。聊天历史、本机路径、账户凭据及本地压缩包均无须复制。原账号的推送授权不会自动移交给新账号。
