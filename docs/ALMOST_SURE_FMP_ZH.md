@@ -69,9 +69,19 @@ $$
 
 枚举允许行 $(K,U)$，删去不相容的行。要命中 $J$ 中的字母 $i$，必须存在一行，其自身字母组合含 $i$ 且包含于 $J$。若找不到，就删掉所有命中 $J$ 的行。反复删行后，检查 $(K,U)$ 是否还在，是否强制某个字母恰好出现在看不到该字母的点上，或是否强制上面的两组情形。所有选择都被排除时，可实现概率趋于零。未被排除时仍须另证。
 
-**形式化结论与有限计算的边界。** Lean 核验了 [179 个不同编码](../RandomKripke/ExcludedThree.lean)和它们的所有子规则在同一个高概率事件上均无实现。Python 将这份名单同先前两列标记均为零的 188 个代表比对。其中一个已有八点像，179 个可排除，余下八个可化到[五张表](../RandomKripke/PrunedThree.lean)。删行前后在典型样本和每个固定正概率像上对同一赋值等价。
+**允许重叠的双组，已无条件形式化。** 原判据排除 [179 个编码](../RandomKripke/ExcludedThree.lean)。另有四个代表化为九行表 `1010108010503000`。[Lean 证明](../RandomKripke/CrossRule.lean)在典型样本上，它可实现当且仅当存在非空的甲、乙两组，允许重叠，两个方向都没有组间边，所有外点同时命中两组。[概率趋零定理](../RandomKripke/CrossLimit.lean)已完成。[相应公式及把全局算子展开为两层方框后的公式](../RandomKripke/CrossExclusion.lean)都几乎必然有效。
 
-**手写证明，待独立复核。** 其中四个代表化到同一张九行表。[Lean 已证明](../RandomKripke/CrossRule.lean)在典型样本上它的可实现性等价于存在非空的甲、乙两组，允许重叠，两个方向都没有组间边，且所有外点同时命中两组。[手写估计](../paper/RULE_EXCLUSION.md#4-cross-absences-with-overlap)将交集大小按 $\frac45\log_2 n$ 分段，给出概率趋零的论证。这一步没有计入 179 个正式排除的编码。
+[形式证明的计数方法](../paper/CROSS_PAIRS.md)是先定较小的甲组，记其大小为 $a$。再记录交集大小 $z$ 和乙组新增点数 $y$。当 $2z\le a$ 时，上界中保留一个关于 $y$ 的二项概率质量，直接求和。当 $2z\ge a$ 时，只用外点必须命中甲组，取出因子 $1/(y(y+1))$。两种情况都能再对 $a$ 求和。整个计算只用整数，无须对组大小作截断。
+
+**有限计算与证明范围。** [Lean](../RandomKripke/CrossExclusion.lean)证明 183 个不同编码和全部子规则在同一高概率事件上均无实现，也不能在固定正概率像上实现。[Python](../experiments/cross_exclusion.py)核对先前两列标记均为零的 188 个代表。其中另一个有已形式化的八点像。剩下四个的概率论证仍是手写证明，待独立复核。
+
+| 精简后的表 | 手写结论 | 已由 Lean 核验的部分 |
+|---|---|---|
+| `00b5018500f100b0`、`0001c1a1000000d0` | [同一个六点像](../paper/MARKED_SIX.md#5-a-mark-outside-an-independent-set)出现概率趋一 | [两组赋值和给定像前提后的推论](../RandomKripke/OuterSix.lean) |
+| `200001a100000090` | [另一个六点像](../paper/MARKED_SIX.md)出现概率趋一 | [赋值和给定像前提后的推论](../RandomKripke/MarkedSix.lean) |
+| `0181004100000090` | [可实现概率趋零](../paper/SEVEN_PROJECTION.md) | [只保留一个中层点与一或两个外层点的必要条件](../RandomKripke/SevenProjection.lean) |
+
+极大规则有正例时，删去见证使用的行仍可能改变结果。[对子规则的枚举](../paper/MARKED_SIX.md#9-what-remains-below-the-four-positive-representatives)给出下一批 14 张待研究的表。这只涉及上述三个拟议正例和已证明的八点正例。一般三字母问题和一般 FMP 仍未解决。
 
 ## 已有不依赖手写概率证明的插值反例
 

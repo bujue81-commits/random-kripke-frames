@@ -1,6 +1,6 @@
 # Excluding three-letter rules by removing impossible rows
 
-**Status.** Sections 1–3 state unconditional Lean results. The identification of the integer lists with the earlier boundary, and the coverage counts in Section 5, are Python calculations. Section 4 is a hand proof awaiting review. The [general FMP](ALMOST_SURE_FMP.md) remains open.
+**Status.** Sections 1–3 state unconditional Lean results. The identification of the integer lists with the earlier boundary, and the coverage counts in Section 5, are Python calculations. Section 4 gives an alternative hand argument for a result now [proved in Lean](CROSS_PAIRS.md). The [general FMP](ALMOST_SURE_FMP.md) remains open.
 
 Use the independent fair directed model with loops. A rule allows rows $(M,H)$ of membership and successor hit masks. A valuation realizes it when all its rows are allowed. For three letters of weights $1,2,4$ use bit $8M+H$. The event of realization is failure of $\neg U g$ on nonempty frames. The exclusion $\neg\Box\Box g$ has the same meaning on frames with every pair connected in two steps.
 
@@ -51,11 +51,11 @@ Suppose $t\subseteq r$ and the rows remaining for **each** unrejected choice for
 | `2faf0e6f04000cbe` | `0181004100000090` | `47/-/-/-/06/-/07/0` |
 | `6e0e4fef020a00de` | `200001a100000090` | `47/-/-/-/057/0/-/5` |
 
-**A common nine-row case.** [CrossRule](../RandomKripke/CrossRule.lean) proves that on `logRegular 3`, the middle reduced rule is realizable iff there are nonempty $A,B$ with no edges in either direction between them and every exterior vertex hitting both. Here an intersection is allowed. Every point in a realization hits the third letter $C$. A $C$-point in $A\cup B$ misses both, so it has a $C$-successor outside the union. Hence an exterior vertex exists and supplies hits of both letters. Conversely, take $C$ to be the exterior. Each $x$ hits $C$ by taking a common successor of $x$, a point of $A$ and a point of $B$. This gives the permitted rows. The result `fair_cross_reduction` transfers the equivalence to all four representatives. The overlapping probability estimate below is separate.
+**A common nine-row case.** [CrossRule](../RandomKripke/CrossRule.lean) proves that on `logRegular 3`, the middle reduced rule is realizable iff there are nonempty $A,B$ with no edges in either direction between them and every exterior vertex hitting both. Here an intersection is allowed. Every point in a realization hits the third letter $C$. A $C$-point in $A\cup B$ misses both, so it has a $C$-successor outside the union. Hence an exterior vertex exists and supplies hits of both letters. Conversely, take $C$ to be the exterior. Each $x$ hits $C$ by taking a common successor of $x$, a point of $A$ and a point of $B$. This gives the permitted rows. The result `fair_cross_reduction` transfers the equivalence to all four representatives. The [overlap theorem](CROSS_PAIRS.md) excludes all four.
 
 ## 4. Cross absences with overlap
 
-**Hand proof, pending independent review.** The probability of the pair in `cross_iff` tends to zero. This would exclude the four rules reducing to `1010108010503000`, including their subrules.
+**Unconditional result.** [Lean](../RandomKripke/CrossLimit.lean) proves the probability of the pair in `cross_iff` tends to zero. This excludes the four rules reducing to `1010108010503000`, including their subrules. The [formal proof](CROSS_PAIRS.md) sums binomial and telescoping bounds over all sizes. The following alternative argument using an upper cutoff and Poisson masses remains a hand proof awaiting review.
 
 Write $a=|A|$, $b=|B|$, $z=|A\cap B|$, $x=a-z$, $y=b-z$, $s=a+b-z$, $q_j=2^{-j}$ and $L=\log_2 n$. Equal sets form a kernel. Disjoint sets are covered by Section 1. For the remaining pairs $z\ge1$ and $x+y\ge1$.
 
@@ -116,11 +116,22 @@ The middle inequality uses the Poisson mass at $z$ with mean $\lambda 2^{-j}$ bo
 Run from the repository root with Python 3.11+ and Lean 4.36.0.
 
 ```sh
-python -X utf8 experiments/verify_rule_exclusion.py
+python -X utf8 experiments/verify_cross.py
 ```
 
-The [driver](../experiments/verify_rule_exclusion.py) compiles the dependency chain, checks statement types and proof dependencies, runs `leanchecker --fresh` and then the [Python audit](../experiments/rule_exclusion.py). The Lean proofs of the list and the eight reductions use kernel computation. No asymptotic conclusion depends on Python.
+The [driver](../experiments/verify_cross.py) compiles the dependency chain, checks statement types and proof dependencies, runs `leanchecker --fresh` and then the [Python audit](../experiments/rule_exclusion.py). The Lean proofs of the list and the eight reductions use kernel computation. No asymptotic conclusion depends on Python.
 
 **Finite calculation.** The audit starts with the earlier [900 representatives](../experiments/results/three_letter_residual.txt). It implements pruning directly with sets and rechecks the result by simultaneous deletions to a fixed point. Both versions exclude exactly the 179 listed codes. With the disjoint-pair check disabled, 175 are excluded. All 179 have both earlier flags zero. Under letter permutations they give 1,061 distinct labelled maxima. Their downward closures contain **7,831,363,411,776** distinct rules in union, including the empty rule. The count uses complements and [avoiding](../experiments/profile_rules.py) to avoid double-counting. The audit also checks the exact expectation numerator of Section 4 by exhaustive enumeration through three vertices.
 
-Of the 188 earlier representatives with both flags zero, one has the [eight-point witness](SHADOW_FRAMES.md), 179 have formal exclusions and eight reduce to Section 3. The Section 4 estimate concerns four of those eight. The other four still require an argument. The flags record earlier hand classifications and play no role in the proofs. This is a list of maximal cases relative to an earlier collection of positive certificates. A positive realization of a maximum gives no automatic conclusion for a smaller rule.
+[Adding the four overlap cases](../experiments/cross_exclusion.py) gives 183 representatives and 1,085 distinct labelled maxima. The union of their downward closures has **7,836,185,812,800** distinct rules. Lean proves [the simultaneous exclusion](../RandomKripke/CrossExclusion.lean) before letter permutations. The coverage counts are finite calculations.
+
+Of the 188 earlier representatives with both flags zero, 183 have formal exclusions and one has the [formal eight-point witness](SHADOW_FRAMES.md). The following four have hand probability arguments awaiting independent review.
+
+| Representative | Proposed limit of realization probability | Lean result |
+|---|---:|---|
+| `0abf0b8f02fb00ba` | 1 | [Common six-point witness](MARKED_SIX.md#5-a-mark-outside-an-independent-set) |
+| `0e0fcfaf020a00de` | 1 | [Same witness with another valuation](MARKED_SIX.md#5-a-mark-outside-an-independent-set) |
+| `2faf0e6f04000cbe` | 0 | [Necessary projection](SEVEN_PROJECTION.md) |
+| `6e0e4fef020a00de` | 1 | [Six-point witness](MARKED_SIX.md#1-the-finite-witness) |
+
+The flags record earlier hand classifications and play no role in the proofs. This is a list of maximal cases relative to an earlier collection of positive certificates. A positive realization of a maximum gives no automatic conclusion for a smaller rule.

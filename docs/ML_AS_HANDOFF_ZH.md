@@ -29,7 +29,10 @@ python -X utf8 experiments/verify_craig_depth.py --replay
 python -X utf8 experiments/verify_log_operands.py
 python -X utf8 experiments/verify_shadow.py
 python -X utf8 experiments/shadow_search.py
-python -X utf8 experiments/verify_rule_exclusion.py
+python -X utf8 experiments/verify_cross.py
+python -X utf8 experiments/verify_marked_six.py
+python -X utf8 experiments/verify_seven_projection.py
+python -X utf8 experiments/marked_children.py
 ```
 
 原基线的 52 个模块含 587 条声明。加入非对称反例和五点像的无条件证明后，重放输出为 `Checked 678 Lean declarations in 68 modules.`。这是依赖链合计。还应看到 512 张三点图中 272 张满足四后继条件，以及两个有限证书通过。驱动脚本会先编译、检查证明依赖并调用 leanchecker，再串行运行有限审计。请等进程退出码为 0。只跑 Python 有限枚举不能替代形式证明。修改代码后以新日志为准。
@@ -104,11 +107,15 @@ python -X utf8 experiments/verify_rule_exclusion.py
 
 **手写归约与有限审计。** [第 5 节](../paper/SHADOW_FRAMES.md#5-a-bounded-search-within-this-family)将本族中任意核大小的局部规则搜索化到 $m\le 2^d-1+2d$，此归约待复核。运行 `python -X utf8 experiments/shadow_search.py` 重算[全部 900 个代表](../experiments/results/three_letter_shadows.txt)。共找到 702 个见证，其中 1 个属于原先两列均为零的 188 类。正例均直接检查具体图和行集合，独立于此前两个手稿和本次搜索上界。其余 198 个代表在这一族中未搜到见证，不能据此断言可实现概率趋零。
 
-**三字母统一排除，已无条件形式化。** [两组同时漏掉](../RandomKripke/LooseCycleLimit.lean)的概率估计与单组核排除合用，得到[统一判据](../RandomKripke/RuleExclusion.lean)。[179 个编码](../RandomKripke/ExcludedThree.lean)连同全部子规则几乎必然同时无法实现，包含 27 行的 `0f1b1d89025b301e`。其余八个指定代表[化到五张表](../RandomKripke/PrunedThree.lean)，在典型样本和每个固定正概率像上对同一赋值等价。运行 `python -X utf8 experiments/verify_rule_exclusion.py`，重放范围为 92 个模块的 880 条声明，与其他驱动有重叠。
+**三字母统一排除，已无条件形式化。** [原有判据](../RandomKripke/RuleExclusion.lean)排除 179 个编码。[八个代表化为五张表](../RandomKripke/PrunedThree.lean)，其中四个共同化到 `1010108010503000`。[可重叠双组定理](../RandomKripke/CrossLimit.lean)已证明。[新证明](../paper/CROSS_PAIRS.md)按交集是否超过较小组的一半分段，直接求和，避开旧稿的泊松比较。[Lean](../RandomKripke/CrossExclusion.lean)已排除 183 个编码及其全部子规则，并给出两种语言中的几乎必然有效公式。`verify_cross.py` 重放 98 个模块的 918 条声明。
 
-**有限计算。** [Python 审计](../experiments/rule_exclusion.py)重算 900 个代表，匹配 Lean 名单，并比较两种删行方法。旧两列均为零的 188 个代表中，1 个已有八点像，179 个正式排除，8 个归约如上。179 个编码经字母置换共给出 1,061 条不同规则，所有子规则合并去重共 7,831,363,411,776 条。这两个计数没有在 Lean 中证明。
+**有限计算。** [Python](../experiments/cross_exclusion.py)核对旧两列均为零的 188 个代表，183 个正式排除，1 个有正式八点像，4 个尚缺形式化的概率证明。183 个编码经字母置换共得 1,085 条不同规则，所有子规则合并去重共 7,836,185,812,800 条。这两个计数未在 Lean 中证明。
 
-**一般 FMP 的下一步。** [英文证明第 3 节](../paper/RULE_EXCLUSION.md#3-eight-representatives-reduce-to-five-tables)给出八个代表和精简表。其中四个都化为九行表 `1010108010503000`。[cross_iff](../RandomKripke/CrossRule.lean)给出与可重叠双组条件的等价性。先复核[第 4 节手写排除](../paper/RULE_EXCLUSION.md#4-cross-absences-with-overlap)，尤其注意小交集时与两个二项概率质量乘积的比较，以及大交集时的泊松界。另四个代表中可优先研究七行表 `0181004100000090` 和 `200001a100000090`，按自身字母组合依次为 `47/-/-/-/06/-/07/0` 与 `47/-/-/-/057/0/-/5`。可尝试先分析同时命中与独立集大小的限制。这是探索方向。排除一个极大规则会排除其全部子规则，找到正例仍须单独处理子规则。一般三字母局部规则、三个任意测试和一般 FMP 均未解决。
+**其余四个代表，手写概率证明待独立复核。** 原编码与精简表的对应见[英文第 3 节](../paper/RULE_EXCLUSION.md#3-eight-representatives-reduce-to-five-tables)。三个正例由[两张六点图](../paper/MARKED_SIX.md)给出，手稿主张沿全序列出现概率趋一。[MarkedSix](../RandomKripke/MarkedSix.lean)核验 `200001a100000090` 的五行见证。[OuterSix](../RandomKripke/OuterSix.lean)核验 `00b5018500f100b0` 和 `0001c1a1000000d0` 在同一张图上的两组赋值。`verify_marked_six.py` 重放 87 个模块的 842 条声明，包含给定像前提后的推论。两族图分别覆盖六点旧余表的 8 类和 11 类。按手写结论更新后余 315 类。安装 NumPy 后运行 `python experiments/six_point_audit.py` 可重建有限分类表。
+
+另一七行表 `0181004100000090` 有[手写排除](../paper/SEVEN_PROJECTION.md)。[SevenProjection](../RandomKripke/SevenProjection.lean)已证明必要条件。`verify_seven_projection.py` 重放 92 个模块的 880 条声明。以上各重放范围有重叠。不要将此规则计入正式排除名单。
+
+**一般 FMP 的下一步。** 可以先把投影概率估计形式化。单点情形的外点失败概率是 $3q(1-q)/4$，双点情形是 $q(1-q)/2$，其中 $q=2^{-a}$。用相同的逐列计数和二项质量上界，再接回原规则。六点构造优先复核外标记重合或落入对方集合时的二阶矩，以及按类条件化后到各类的命中概率。另有[14 张子表](../paper/MARKED_SIX.md#9-what-remains-below-the-four-positive-representatives)供继续探索，可先看六行的 `2000018100000090` 和 `200001a100000080`。这份清单只覆盖四个正例下的指定搜索。一般三字母局部规则、三个任意测试和一般 FMP 均未解决。
 
 **重叠丙属性方向。** 独立复核重叠手稿第 3 节对两个不同无属性点名单的联合概率上界，以及第 4 节中两组遗漏大小抵消后按小类再分一次的论证。继续研究相反情形，要求只带丙二的点只看到丙一，交集上的点有全命中代表。先研究甲、乙、只带丙一和交集均只允许全命中，无属性点的丙一和全命中两类有两种乙位，空命中出现且只命中丙二的行只有一种乙位。另可从一般归约入手，研究怎样把一轮局部要求的见证换成有限轮内稳定的见证。此前 [RESERVE_INTERNAL 第 6 节](../paper/RESERVE_INTERNAL.md)中给定首次合格位置后的条件分布仍值得复核。一般三测试与一般 FMP 均未解决。
 

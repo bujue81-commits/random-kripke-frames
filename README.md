@@ -20,7 +20,7 @@ The [finite profile criterion for local rules](RandomKripke/ProfileRules.lean) a
 
 [Sparse omissions](paper/SHADOW_FRAMES.md) give a family of fixed images of order $3m+1$. If each nonempty set of $j$ core vertices induces fewer than $2j$ missing directed edges, [Lean proves](RandomKripke/ShadowLimit.lean) that the completed frame occurs with probability tending to one. An [eight-point quotient](RandomKripke/ShadowEight.lean) realizes a 23-row rule excluded on every profile. Its [five-row support is minimal](RandomKripke/ShadowMinimal.lean) under inclusion for recurrent realization. Run `python -X utf8 experiments/verify_shadow.py` for the formal replay and `python -X utf8 experiments/shadow_search.py` for [702 finite certificates](experiments/results/three_letter_shadows.txt) among the 900 representatives.
 
-[A uniform three-letter exclusion test](paper/RULE_EXCLUSION.md) proves simultaneous non-realization with high probability for [179 rules and all their subrules](RandomKripke/ExcludedThree.lean). Of the earlier 188 representatives with neither comparison flag, one has the eight-point witness and eight more [reduce to five tables](RandomKripke/PrunedThree.lean). Four reduce to the same overlapping pair problem. Its probability estimate is a hand proof awaiting review. Run `python -X utf8 experiments/verify_rule_exclusion.py` to replay the formal results and cross-check the lists.
+[The three-letter exclusion test](paper/RULE_EXCLUSION.md) and [the overlap theorem](paper/CROSS_PAIRS.md) together give a Lean proof of simultaneous non-realization with high probability for [183 rules and all their subrules](RandomKripke/CrossExclusion.lean). Among the earlier 188 representatives with neither comparison flag, one more has the eight-point witness. The last four have [two proposed six-point images covering three representatives](paper/MARKED_SIX.md) and [one proposed exclusion](paper/SEVEN_PROJECTION.md). Lean checks the finite witnesses and the necessary projection. These last four probability arguments await independent review. Run `python -X utf8 experiments/verify_cross.py`, `python -X utf8 experiments/verify_marked_six.py` and `python -X utf8 experiments/verify_seven_projection.py` to replay the formal parts and finite audits.
 
 [Lean now characterizes FMP by stabilization of valuations](paper/ALMOST_SURE_FMP.md#a-criterion-using-only-valuations-on-the-sample). Start with the letters true at each point and repeatedly split classes by the sets of successor classes. For each formula outside the almost sure logic, must some refuting valuation on its alphabet stabilize by a fixed round with positive upper limiting probability? This equivalence and the [exact order criterion](RandomKripke/Refinement.lean) are unconditional. The question remains open.
 
@@ -113,7 +113,7 @@ python experiments/final_five_audit.py
 
 ## Beyond the review copy
 
-The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 six-point central targets in the fair model. The subsequent drafts classify 260 more. The current totals are **291,076 zero limits, 528 one limits, 30 oscillating cases and 334 open cases**. These asymptotic arguments await independent review.
+The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 six-point central targets in the fair model. The subsequent drafts classify 279 more. The current totals are **291,076 zero limits, 547 one limits, 30 oscillating cases and 315 open cases**. These asymptotic arguments await independent review.
 
 | Working note | New zero | New one | New oscillating | Remaining |
 |---|---:|---:|---:|---:|
@@ -126,10 +126,11 @@ The [initial sieve](paper/SIX_POINT_OBSTRUCTIONS_ZH.md) leaves 594 of 291,968 si
 | [D misses both A and B](paper/SIX_POINT_JOINT_MISS_ZH.md) | 32 | 12 | 0 | 390 |
 | [D misses A, B and every auxiliary label](paper/SIX_POINT_TRIPLE_MISS_ZH.md) | 22 | 2 | 0 | 366 |
 | [B and C miss each other](paper/SIX_POINT_MUTUAL_ZH.md) | 24 | 2 | 6 | 334 |
+| [A mark inside or outside a set](paper/MARKED_SIX.md) | 0 | 19 | 0 | 315 |
 
 For six of the oscillating targets, the [mutual-miss draft](paper/SIX_POINT_MUTUAL_ZH.md) derives a subsequential limit set of approximately **[0, 0.0859633]**. The [numerical checks](experiments/results/six_point_mutual_means.csv) evaluate witness expectations. The argument converting these means to probabilities is in Section 4.
 
-See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv), [follow-up table for all 594 targets](experiments/results/six_point_followup.csv) and [remaining codes](experiments/results/six_point_after_mutual.txt). With NumPy installed, run `python experiments/six_point_audit.py` to rebuild the tables and check the successive partitions.
+See the [minimal targets through order five](experiments/results/minimal_zero_through_five.csv), [follow-up table for all 594 targets](experiments/results/six_point_followup.csv) and [remaining codes](experiments/results/six_point_after_mark.txt). With NumPy installed, run `python experiments/six_point_audit.py` to rebuild the tables and check the successive partitions.
 
 ### Marked cycles
 

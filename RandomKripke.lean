@@ -119,3 +119,12 @@ import RandomKripke.RuleExclusion
 import RandomKripke.PrunedThree
 import RandomKripke.CrossRule
 import RandomKripke.ExcludedThree
+import RandomKripke.CrossCount
+import RandomKripke.CrossScale
+import RandomKripke.CrossRatio
+import RandomKripke.CrossSum
+import RandomKripke.CrossLimit
+import RandomKripke.CrossExclusion
+import RandomKripke.MarkedSix
+import RandomKripke.SevenProjection
+import RandomKripke.OuterSix

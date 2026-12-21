@@ -2,7 +2,7 @@ import RandomKripke.PrunedThree
 
 /-! The nine-row reduction of four representatives is exactly a pair of
 nonempty, possibly overlapping sets with cross absences and full exterior hits.
-The remaining probability estimate for overlapping sets is a hand proof. -/
+CrossLimit proves the probability estimate for overlapping sets. -/
 namespace RandomKripke
 open ProfileRules
 
