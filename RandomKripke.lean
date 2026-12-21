@@ -112,3 +112,10 @@ import RandomKripke.ShadowLimit
 import RandomKripke.ShadowEight
 import RandomKripke.ShadowObstruction
 import RandomKripke.ShadowMinimal
+import RandomKripke.LooseCycleCount
+import RandomKripke.LooseCycleLimit
+import RandomKripke.RulePrune
+import RandomKripke.RuleExclusion
+import RandomKripke.PrunedThree
+import RandomKripke.CrossRule
+import RandomKripke.ExcludedThree

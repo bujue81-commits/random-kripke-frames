@@ -58,6 +58,8 @@ The [logarithmic operand theorem](LOG_OPERANDS.md) gives a sufficient condition 
 
 The [sparse omission theorem](SHADOW_FRAMES.md) supplies a different family of finite images with probability tending to one. An eight-point quotient realizes a three-letter rule that has no realization on any frame of Section 2. Almost all samples have a realization, and every realization there exceeds the logarithmic lower threshold with high probability.
 
+For three-letter local rules the [uniform exclusion test](RULE_EXCLUSION.md) also gives a necessary condition for recurrent failure of an exclusion formula. On a common high-probability event it rules out 179 specified rules and all their subrules. The test can preserve a valuation while removing impossible rows, both on typical samples and on every positive image.
+
 ## 2. A finite frame that occurs with probability tending to one
 
 Start with any relation $S$ on $m$ old points. Preserve all its edges. Add a point for each pair $(I,O)$ of subsets of the old points, with incoming neighbours $I$ and outgoing neighbours $O$ among the old points. Put every directed edge, loops included, among the new points. Denote the result by $H(S)$, of order $m+4^m$.
